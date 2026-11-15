@@ -1,7 +1,22 @@
 package com.example.myttrpgapp.presentation.characterSheet
 
+import com.example.myttrpgapp.domain.model.PlayerCharacter
+import com.example.myttrpgapp.domain.model.statuses.Status
+import com.example.myttrpgapp.domain.model.tags.Tag
+import com.example.myttrpgapp.domain.model.tags.TagCategory
+import com.example.myttrpgapp.domain.model.tags.TagState
+import com.example.myttrpgapp.domain.model.themes.Might
+import com.example.myttrpgapp.domain.model.themes.Theme
+
+data class RollOutcome(
+    val die1: Int,
+    val die2: Int,
+    val modifier: Int,
+    val total: Int
+)
+
 data class CharacterSheetUiState(
-    val character: com.example.myttrpgapp.domain.model.PlayerCharacter = com.example.myttrpgapp.domain.model.PlayerCharacter(
+    val character: PlayerCharacter = PlayerCharacter(
         id = 0,
         name = "",
         description = "",
@@ -9,16 +24,16 @@ data class CharacterSheetUiState(
         themes = emptyList(),
         storyTags = emptyList(),
         backpackTags = emptyList(),
-        fellowshipTheme = com.example.myttrpgapp.domain.model.themes.Theme(
+        fellowshipTheme = Theme(
             id = 0,
-            name = com.example.myttrpgapp.domain.model.tags.Tag(
+            name = Tag(
                 id = 0,
                 name = "",
-                tagState = com.example.myttrpgapp.domain.model.tags.TagState.UNSELECTED,
-                tagCategory = com.example.myttrpgapp.domain.model.tags.TagCategory.POWER
+                tagState = TagState.UNSELECTED,
+                tagCategory = TagCategory.POWER
             ),
             group = "",
-            might = com.example.myttrpgapp.domain.model.themes.Might.ORIGIN,
+            might = Might.ORIGIN,
             description = "",
             quest = "",
             powerTags = emptyList(),
@@ -32,5 +47,23 @@ data class CharacterSheetUiState(
         promise = 0,
         quintessence = emptyList(),
         portrait = null
-    )
-)
+    ),
+    val isDiceRollDialogOpen: Boolean = false,
+    val selectedHelpfulTags: Set<Tag> = emptySet(),
+    val selectedWeakeningTags: Set<Tag> = emptySet(),
+    val selectedHelpfulStatuses: Set<Status> = emptySet(),
+    val selectedWeakeningStatuses: Set<Status> = emptySet(),
+    val burnedTags: Set<Tag> = emptySet(),
+    val mightDifference: Int = 0,
+    val customModifier: Int = 0,
+    val rollOutcome: RollOutcome? = null
+) {
+    val totalModifier: Int
+        get() {
+            val helpfulTagsMod = selectedHelpfulTags.size
+            val weakeningTagsMod = selectedWeakeningTags.size
+            val helpfulStatusMod = selectedHelpfulStatuses.sumOf { it.markedValues.maxOrNull() ?: 1 }
+            val weakeningStatusMod = selectedWeakeningStatuses.sumOf { it.markedValues.maxOrNull() ?: 1 }
+            return helpfulTagsMod - weakeningTagsMod + helpfulStatusMod - weakeningStatusMod + mightDifference + customModifier
+        }
+}

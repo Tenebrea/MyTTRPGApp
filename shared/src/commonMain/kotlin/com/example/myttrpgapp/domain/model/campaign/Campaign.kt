@@ -14,6 +14,6 @@ data class Campaign(
     val maxPlayerCount: Int,
     val price: Int,
     val status: CampaignStatus,
-    val gm: User,
+    val gmId: Int,
     val isFavorite: Boolean
 )

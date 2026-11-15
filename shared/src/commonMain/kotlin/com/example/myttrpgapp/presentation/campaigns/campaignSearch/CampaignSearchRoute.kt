@@ -359,7 +359,7 @@ fun CampaignSearchRoutePreview() {
             maxPlayerCount = 5,
             price = 0,
             status = CampaignStatus.LOOKING_FOR_PLAYERS,
-            gm = dummyGm,
+            gmId = dummyGm.id,
             startDate = LocalDate(2026, 11, 20),
             isFavorite = true
         ),
@@ -372,7 +372,7 @@ fun CampaignSearchRoutePreview() {
             maxPlayerCount = 4,
             price = 15,
             status = CampaignStatus.STARTED,
-            gm = dummyGm,
+            gmId = dummyGm.id,
             startDate = LocalDate(2026, 11, 20),
             isFavorite = false
         )

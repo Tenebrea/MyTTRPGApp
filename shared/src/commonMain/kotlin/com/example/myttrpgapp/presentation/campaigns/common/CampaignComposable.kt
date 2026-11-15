@@ -70,7 +70,7 @@ fun CampaignComposable(
         description = campaign.description,
         characters = campaign.characters,
         players = campaign.players,
-        gm = campaign.gm,
+        gmId = campaign.gmId,
         maxPlayerCount = campaign.maxPlayerCount,
         price = campaign.price,
         status = campaign.status,
@@ -90,7 +90,7 @@ fun CampaignComposable(
     description: String,
     characters: List<PlayerCharacter> = emptyList(),
     players: List<User> = emptyList(),
-    gm: User,
+    gmId: Int,
     maxPlayerCount: Int = 4,
     startDate: LocalDate?,
     price: Int = 0,
@@ -152,7 +152,7 @@ fun CampaignComposable(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "GM: ${gm.name}",
+                        text = "GM ID: $gmId",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -423,7 +423,7 @@ fun CampaignComposablePreview() {
             description = "A dark fantasy adventure set in an uncharted wilderness where mysterious fog corrupts ancient spirits. Party looking for brave adventurers to unravel the ancient mystery.",
             characters = listOf(dummyCharacter),
             players = listOf(dummyPlayer),
-            gm = dummyGm,
+            gmId = dummyGm.id,
             maxPlayerCount = 5,
             price = 15,
             status = CampaignStatus.LOOKING_FOR_PLAYERS,

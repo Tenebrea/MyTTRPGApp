@@ -1,24 +1,42 @@
 package com.example.myttrpgapp.presentation.characters.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.myhabitapp.ui.theme.TTRPGAppTheme
 import com.example.myttrpgapp.domain.model.PlayerCharacter
 import com.example.myttrpgapp.domain.model.statuses.Status
@@ -30,9 +48,13 @@ import com.example.myttrpgapp.domain.model.themes.Theme
 import myttrpgapp.shared.generated.resources.Res
 import myttrpgapp.shared.generated.resources.export
 import myttrpgapp.shared.generated.resources.options
+import myttrpgapp.shared.generated.resources.placeholder_image
 import myttrpgapp.shared.generated.resources.remove
+import myttrpgapp.shared.generated.resources.status
+import myttrpgapp.shared.generated.resources.tag
 import org.jetbrains.compose.resources.painterResource
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CharacterCard(
     modifier: Modifier = Modifier,
@@ -42,50 +64,147 @@ fun CharacterCard(
     onExport: () -> Unit
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
+
     Card(
         modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(14.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 3.dp,
+            pressedElevation = 6.dp
+        ),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = CardDefaults.outlinedCardBorder()
     ) {
-        Row {
-            Box(modifier = Modifier.clickable { onClick() }) {
-                if (character.portrait != null) {
-                    Image(
-                        bitmap = character.portrait,
-                        contentDescription = "${character.name}'s portrait"
-                    )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Top Section: Portrait, Info, and Options Menu
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                // Portrait Container
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
+                        .border(
+                            BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (character.portrait != null) {
+                        Image(
+                            bitmap = character.portrait,
+                            contentDescription = "${character.name}'s portrait",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(Res.drawable.placeholder_image),
+                            contentDescription = "${character.name}'s default portrait",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(8.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
                 }
-                Column {
+
+                // Name & Description Column
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     Text(
-                        text = character.name
-                    )
-                    Text(
-                        text = character.description,
-                        maxLines = 3,
+                        text = character.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                }
-            }
-            Box(modifier = Modifier) {
-                IconButton(onClick = { isMenuExpanded = !isMenuExpanded }) {
-                    Icon(
-                        painter = painterResource(Res.drawable.options),
-                        contentDescription = "Show menu for ${character.name} character"
-                    )
-                }
-                DropdownMenu(
-                    expanded = isMenuExpanded,
-                    onDismissRequest = { isMenuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        onClick = onExport,
-                        text = { Text(text = "Export") },
-                        leadingIcon = { Icon(painter = painterResource(Res.drawable.export), contentDescription = null) }
-                    )
-                    DropdownMenuItem(
-                        onClick = onDelete,
-                        text = { Text(text = "Remove") },
-                        leadingIcon = { Icon(painter = painterResource(Res.drawable.remove), contentDescription = null) }
-                    )
 
+                    if (character.description.isNotBlank()) {
+                        Text(
+                            text = character.description,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                // Options Menu Button
+                Box {
+                    IconButton(
+                        onClick = { isMenuExpanded = !isMenuExpanded },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.options),
+                            contentDescription = "Options for ${character.name}",
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = isMenuExpanded,
+                        onDismissRequest = { isMenuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            onClick = {
+                                isMenuExpanded = false
+                                onExport()
+                            },
+                            text = {
+                                Text(
+                                    text = "Export JSON",
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(Res.drawable.export),
+                                    contentDescription = "Export"
+                                )
+                            }
+                        )
+                        DropdownMenuItem(
+                            onClick = {
+                                isMenuExpanded = false
+                                onDelete()
+                            },
+                            text = {
+                                Text(
+                                    text = "Delete",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(Res.drawable.remove),
+                                    contentDescription = "Delete",
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        )
+                    }
                 }
             }
         }

@@ -535,7 +535,7 @@ private fun ProfileCampaignCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "GM: ${campaign.gm.name}",
+                    text = "GM ID: ${campaign.gmId}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )

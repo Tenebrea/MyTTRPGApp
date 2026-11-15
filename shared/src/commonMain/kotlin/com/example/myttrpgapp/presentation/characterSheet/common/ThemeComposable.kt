@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myhabitapp.ui.theme.TTRPGAppTheme
@@ -70,14 +71,20 @@ fun ThemeComposable(
                     val lineHeightDp = with(LocalDensity.current) {
                         MaterialTheme.typography.bodyMedium.lineHeight.toDp()
                     }
-                    Image(
-                        painter = painterResource(
+                    val isPreview = LocalInspectionMode.current
+                    val mightPainter = if (isPreview) {
+                        painterResource(Res.drawable.status_selected)
+                    } else {
+                        painterResource(
                             when (theme.might) {
                                 Might.ORIGIN -> Res.drawable.origin_theme
                                 Might.ADVENTURE -> Res.drawable.adventure_theme
                                 Might.GREATNESS -> Res.drawable.greatness_theme
                             }
-                        ),
+                        )
+                    }
+                    Image(
+                        painter = mightPainter,
                         contentDescription = "Theme might level ${theme.might.name}",
                         modifier = Modifier.height(lineHeightDp * 2)
                     )

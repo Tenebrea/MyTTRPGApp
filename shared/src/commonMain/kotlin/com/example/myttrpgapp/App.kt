@@ -1,29 +1,28 @@
 package com.example.myttrpgapp
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.compose_multiplatform
+import androidx.navigation.compose.rememberNavController
+import com.example.myhabitapp.ui.theme.TTRPGAppTheme
+import com.example.myttrpgapp.navigation.NavRoutes
+import com.example.myttrpgapp.presentation.common.UiLayoutCompact
 
 @Composable
 @Preview
 fun App() {
-    MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
+    TTRPGAppTheme {
+        val navController = rememberNavController()
+        var currentRoute by remember { mutableStateOf(NavRoutes.CAMPAIGNS) }
 
+        UiLayoutCompact(
+            currentRoute = currentRoute,
+            changeRoute = { route -> currentRoute = route },
+            navController = navController
+        )
     }
 }

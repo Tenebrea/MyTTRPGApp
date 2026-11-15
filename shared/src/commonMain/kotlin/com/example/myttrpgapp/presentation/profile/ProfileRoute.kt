@@ -50,9 +50,11 @@ import com.example.myttrpgapp.domain.model.PlayerCharacter
 import com.example.myttrpgapp.domain.model.User
 import com.example.myttrpgapp.domain.model.UserAvatars
 import com.example.myttrpgapp.domain.model.campaign.Campaign
+import androidx.compose.foundation.isSystemInDarkTheme
 import myttrpgapp.shared.generated.resources.Res
 import myttrpgapp.shared.generated.resources.campaigns
-import myttrpgapp.shared.generated.resources.character_sheet
+import myttrpgapp.shared.generated.resources.character_sheet_dark_theme
+import myttrpgapp.shared.generated.resources.character_sheet_light_theme
 import myttrpgapp.shared.generated.resources.edit
 import myttrpgapp.shared.generated.resources.profile
 import org.jetbrains.compose.resources.painterResource
@@ -183,7 +185,10 @@ fun ProfileRoute(
                         modifier = Modifier.padding(top = 8.dp)
                     ) {
                         Icon(
-                            painter = painterResource(Res.drawable.character_sheet),
+                            painter = painterResource(
+                                if (isSystemInDarkTheme()) Res.drawable.character_sheet_dark_theme
+                                else Res.drawable.character_sheet_light_theme
+                            ),
                             contentDescription = "Characters",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)

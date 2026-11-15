@@ -41,9 +41,11 @@ import com.example.myttrpgapp.domain.model.tags.TagState
 import com.example.myttrpgapp.domain.model.themes.Might
 import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.presentation.characters.common.CharacterCard
+import androidx.compose.foundation.isSystemInDarkTheme
 import myttrpgapp.shared.generated.resources.Res
 import myttrpgapp.shared.generated.resources.add
-import myttrpgapp.shared.generated.resources.character_sheet
+import myttrpgapp.shared.generated.resources.character_sheet_dark_theme
+import myttrpgapp.shared.generated.resources.character_sheet_light_theme
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -59,7 +61,7 @@ fun CharacterListRoute(
             FloatingActionButton(
                 onClick = { onEvent(CharacterListEvent.CreateCharacter) },
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -68,7 +70,8 @@ fun CharacterListRoute(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.add),
-                        contentDescription = "Create character"
+                        contentDescription = "Create character",
+                        modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = "New Character",
@@ -127,7 +130,10 @@ fun CharacterListRoute(
                                 verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Image(
-                                    painter = painterResource(Res.drawable.character_sheet),
+                                    painter = painterResource(
+                                        if (isSystemInDarkTheme()) Res.drawable.character_sheet_dark_theme
+                                        else Res.drawable.character_sheet_light_theme
+                                    ),
                                     contentDescription = null,
                                     modifier = Modifier.size(72.dp)
                                 )

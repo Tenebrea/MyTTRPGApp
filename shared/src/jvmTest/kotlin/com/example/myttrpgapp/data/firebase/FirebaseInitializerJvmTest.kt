@@ -1,16 +1,16 @@
 package com.example.myttrpgapp.data.firebase
 
+import com.example.myttrpgapp.di.dataModule
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
-import com.example.myttrpgapp.di.AppGraph
+import org.koin.test.check.checkModules
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /**
- * Smoke test for the desktop bootstrap: `FirebasePlatform` hooks and `FirebaseOptions`
- * must be installed before any Firebase call, and a fresh install has no signed-in user.
+ * Smoke tests for the desktop bootstrap: Firebase options must be installed before any
+ * Firebase call, and the Koin data graph must be resolvable before the UI starts.
  */
 class FirebaseInitializerJvmTest {
 
@@ -23,11 +23,9 @@ class FirebaseInitializerJvmTest {
     }
 
     @Test
-    fun buildsAppGraph() {
+    fun validatesKoinDataGraph() {
         initFirebase()
 
-        val repository = AppGraph.authRepository
-        assertNull(repository.authState.value)
-        assertFalse(repository.isGoogleSignInAvailable)
+        checkModules { modules(dataModule) }
     }
 }

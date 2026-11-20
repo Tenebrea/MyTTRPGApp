@@ -1,0 +1,226 @@
+package com.example.myttrpgapp.navigation
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.toRoute
+import com.example.myttrpgapp.presentation.auth.AuthRoute
+import com.example.myttrpgapp.presentation.auth.AuthViewModel
+import com.example.myttrpgapp.presentation.campaigns.campaignManager.CampaignScreen
+import com.example.myttrpgapp.presentation.campaigns.campaignManager.CampaignViewModel
+import com.example.myttrpgapp.presentation.campaigns.campaignSearch.CampaignSearchListRoute
+import com.example.myttrpgapp.presentation.campaigns.campaignSearch.CampaignSearchViewModel
+import com.example.myttrpgapp.presentation.characters.CharacterListRoute
+import com.example.myttrpgapp.presentation.characters.CharacterListViewModel
+import com.example.myttrpgapp.presentation.characterSheet.CharacterSheetViewModel
+import com.example.myttrpgapp.presentation.characterSheet.EditCharacterRoute
+import com.example.myttrpgapp.presentation.characterSheet.PlayCharacterRoute
+import com.example.myttrpgapp.presentation.common.AuthEffect
+import com.example.myttrpgapp.presentation.common.CampaignEffect
+import com.example.myttrpgapp.presentation.common.CampaignSearchEffect
+import com.example.myttrpgapp.presentation.common.CharacterListEffect
+import com.example.myttrpgapp.presentation.common.CharacterSheetEffect
+import com.example.myttrpgapp.presentation.common.ProfileEffect
+import com.example.myttrpgapp.presentation.profile.ProfileRoute
+import com.example.myttrpgapp.presentation.profile.ProfileViewModel
+import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
+
+private val topLevelDestinations = listOf(
+    NavRoutes.CAMPAIGNS to CampaignSearchScreen,
+    NavRoutes.CHARACTERS to CharacterListScreen,
+    NavRoutes.PROFILE to ProfileScreen,
+)
+
+@Composable
+fun AppNavHost(
+    navController: NavHostController,
+    startDestination: Any,
+    modifier: Modifier = Modifier,
+) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val route = backStackEntry?.destination?.route.orEmpty()
+    val showBottomBar = topLevelDestinations.any { (_, destination) ->
+        route.contains(destination::class.simpleName ?: "")
+    }
+
+    Scaffold(
+        modifier = modifier,
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar(
+                    modifier = Modifier.fillMaxWidth().height(80.dp),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ) {
+                    topLevelDestinations.forEach { (tab, destination) ->
+                        NavigationBarItem(
+                            selected = route.contains(destination::class.simpleName ?: ""),
+                            onClick = {
+                                navController.navigate(destination) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(tab.icon),
+                                    contentDescription = tab.name,
+                                    modifier = Modifier.padding(vertical = 4.dp).size(24.dp),
+                                )
+                            },
+                            label = { Text(tab.name.lowercase().replaceFirstChar { it.titlecase() }) },
+                            alwaysShowLabel = true,
+                        )
+                    }
+                }
+            }
+        },
+    ) { contentPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier.padding(contentPadding),
+        ) {
+            composable<AuthScreen> {
+                val viewModel = koinViewModel<AuthViewModel>()
+                val state by viewModel.state.collectAsState()
+                LaunchedEffect(Unit) {
+                    viewModel.effects.collect { effect ->
+                        if (effect is AuthEffect.NavigateToApp) {
+                            navController.navigate(CampaignSearchScreen) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    }
+                }
+                AuthRoute(state = state, onEvent = viewModel::onEvent)
+            }
+
+            composable<CampaignSearchScreen> {
+                val viewModel = koinViewModel<CampaignSearchViewModel>()
+                val state by viewModel.state.collectAsState()
+                LaunchedEffect(Unit) {
+                    viewModel.effects.collect { effect ->
+                        when (effect) {
+                            is CampaignSearchEffect.NavigateToCampaign ->
+                                navController.navigate(CampaignDetailScreen(effect.campaignId))
+                            is CampaignSearchEffect.ShowMessage -> Unit
+                        }
+                    }
+                }
+                CampaignSearchListRoute(
+                    uiState = state,
+                    onEvent = viewModel::onEvent,
+                    onCampaignClick = { navController.navigate(CampaignDetailScreen(it.id)) },
+                )
+            }
+
+            composable<CharacterListScreen> {
+                val viewModel = koinViewModel<CharacterListViewModel>()
+                val state by viewModel.state.collectAsState()
+                LaunchedEffect(Unit) {
+                    viewModel.effects.collect { effect ->
+                        when (effect) {
+                            is CharacterListEffect.NavigateToCharacter ->
+                                navController.navigate(CharacterDetailScreen(effect.characterId))
+                            else -> Unit
+                        }
+                    }
+                }
+                CharacterListRoute(
+                    uiState = state,
+                    onEvent = viewModel::onEvent,
+                    onCardClick = { navController.navigate(CharacterDetailScreen(it.id)) },
+                )
+            }
+
+            composable<ProfileScreen> {
+                val viewModel = koinViewModel<ProfileViewModel>()
+                val state by viewModel.state.collectAsState()
+                LaunchedEffect(Unit) {
+                    viewModel.effects.collect { effect ->
+                        when (effect) {
+                            is ProfileEffect.NavigateToCampaign ->
+                                navController.navigate(CampaignDetailScreen(effect.campaignId))
+                            is ProfileEffect.NavigateToCharacter ->
+                                navController.navigate(CharacterDetailScreen(effect.characterId))
+                            ProfileEffect.Logout -> navController.navigate(AuthScreen) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                            is ProfileEffect.ShowMessage -> Unit
+                        }
+                    }
+                }
+                ProfileRoute(uiState = state, onEvent = viewModel::onEvent)
+            }
+
+            composable<CampaignDetailScreen> { backStackEntry ->
+                val campaignId = backStackEntry.toRoute<CampaignDetailScreen>().campaignId
+                val viewModel = koinViewModel<CampaignViewModel>()
+                val state by viewModel.state.collectAsState()
+                LaunchedEffect(campaignId) { viewModel.load(campaignId) }
+                LaunchedEffect(Unit) {
+                    viewModel.effects.collect { effect ->
+                        if (effect is CampaignEffect.NavigateBack) navController.popBackStack()
+                    }
+                }
+                CampaignScreen(uiState = state, onEvent = viewModel::onEvent)
+            }
+
+            composable<CharacterDetailScreen> { backStackEntry ->
+                val characterId = backStackEntry.toRoute<CharacterDetailScreen>().characterId
+                val viewModel = koinViewModel<CharacterSheetViewModel>()
+                val state by viewModel.state.collectAsState()
+                var editing by remember { mutableStateOf(false) }
+                LaunchedEffect(characterId) { viewModel.load(characterId) }
+                LaunchedEffect(Unit) {
+                    viewModel.effects.collect { effect ->
+                        when (effect) {
+                            CharacterSheetEffect.NavigateBack -> navController.popBackStack()
+                            is CharacterSheetEffect.ShowMessage -> Unit
+                        }
+                    }
+                }
+                if (editing) {
+                    EditCharacterRoute(
+                        uiState = state,
+                        onEvent = viewModel::onEvent,
+                        onFinishEditingClick = { editing = false },
+                        onEditTheme = {},
+                    )
+                } else {
+                    PlayCharacterRoute(
+                        uiState = state,
+                        onEvent = viewModel::onEvent,
+                        onEditCLick = { editing = true },
+                    )
+                }
+            }
+        }
+    }
+}

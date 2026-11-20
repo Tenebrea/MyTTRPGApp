@@ -1,5 +1,6 @@
-package com.example.myttrpgapp.data.auth
+package com.example.myttrpgapp.domain.repository
 
+import com.example.myttrpgapp.domain.model.AuthUser
 import kotlinx.coroutines.flow.StateFlow
 
 interface AuthRepository {

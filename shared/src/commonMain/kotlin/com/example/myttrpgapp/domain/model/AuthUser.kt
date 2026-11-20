@@ -1,4 +1,4 @@
-package com.example.myttrpgapp.data.auth
+package com.example.myttrpgapp.domain.model
 
 /**
  * Signed-in identity exposed to the UI.

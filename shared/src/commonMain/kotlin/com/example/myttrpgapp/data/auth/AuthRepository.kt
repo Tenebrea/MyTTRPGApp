@@ -1,0 +1,23 @@
+package com.example.myttrpgapp.data.auth
+
+import kotlinx.coroutines.flow.StateFlow
+
+interface AuthRepository {
+    val authState: StateFlow<AuthUser?>
+
+    /** Google sign-in is wired on Android only; the desktop flow is not implemented yet. */
+    val isGoogleSignInAvailable: Boolean
+
+    suspend fun register(username: String, email: String, password: String): Result<Unit>
+
+    suspend fun login(username: String, password: String): Result<Unit>
+
+    suspend fun signInWithGoogle(): Result<Unit>
+
+    suspend fun logout()
+
+    suspend fun idToken(forceRefresh: Boolean = false): String?
+}
+
+/** Validation problems that should be shown to the user as-is. */
+class AuthValidationException(message: String) : Exception(message)

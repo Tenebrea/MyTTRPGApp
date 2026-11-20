@@ -23,6 +23,7 @@ import com.example.myttrpgapp.presentation.campaigns.campaignSearch.CampaignSear
 import com.example.myttrpgapp.presentation.campaigns.campaignSearch.CampaignSearchUiState
 import com.example.myttrpgapp.presentation.characters.CharacterListRoute
 import com.example.myttrpgapp.presentation.characters.CharacterListUiState
+import com.example.myttrpgapp.presentation.profile.ProfileEvent
 import com.example.myttrpgapp.presentation.profile.ProfileRoute
 import com.example.myttrpgapp.presentation.profile.ProfileUiState
 import org.jetbrains.compose.resources.painterResource
@@ -32,7 +33,8 @@ fun UiLayoutCompact(
     modifier: Modifier = Modifier,
     currentRoute: NavRoutes = NavRoutes.CAMPAIGNS,
     changeRoute: (NavRoutes) -> Unit = {},
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    onLogout: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -103,7 +105,11 @@ fun UiLayoutCompact(
             composable(route = NavRoutes.PROFILE.name) {
                 ProfileRoute(
                     uiState = ProfileUiState(),
-                    onEvent = {}
+                    onEvent = { event ->
+                        if (event is ProfileEvent.OnLogoutClick) {
+                            onLogout()
+                        }
+                    }
                 )
             }
         }

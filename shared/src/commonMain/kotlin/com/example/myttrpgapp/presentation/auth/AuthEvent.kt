@@ -1,0 +1,11 @@
+package com.example.myttrpgapp.presentation.auth
+
+sealed interface AuthEvent {
+    data class OnUsernameChange(val value: String) : AuthEvent
+    data class OnEmailChange(val value: String) : AuthEvent
+    data class OnPasswordChange(val value: String) : AuthEvent
+    data object OnSubmit : AuthEvent
+    data object OnToggleMode : AuthEvent
+    data object OnGoogleSignIn : AuthEvent
+    data object OnDismissError : AuthEvent
+}

@@ -9,7 +9,6 @@ sealed interface ProfileEvent {
     object OnSaveClick : ProfileEvent
     object OnCancelEditClick : ProfileEvent
     data class OnNameChange(val name: String) : ProfileEvent
-    data class OnEmailChange(val email: String) : ProfileEvent
     data class OnDescriptionChange(val description: String) : ProfileEvent
     data class OnAvatarSelect(val avatar: UserAvatars) : ProfileEvent
     data class OnCampaignClick(val campaign: Campaign) : ProfileEvent

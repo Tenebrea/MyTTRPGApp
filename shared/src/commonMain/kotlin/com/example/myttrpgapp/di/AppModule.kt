@@ -2,7 +2,9 @@ package com.example.myttrpgapp.di
 
 import com.example.myttrpgapp.data.auth.FirebaseAuthRepository
 import com.example.myttrpgapp.data.auth.GoogleSignInProvider
+import com.example.myttrpgapp.data.auth.RememberedAccountStore
 import com.example.myttrpgapp.data.auth.createGoogleSignInProvider
+import com.example.myttrpgapp.data.auth.createRememberedAccountStore
 import com.example.myttrpgapp.data.firebase.FirebaseClientConfig
 import com.example.myttrpgapp.data.firebase.firebaseClientConfig
 import com.example.myttrpgapp.data.mapper.IdRegistry
@@ -19,6 +21,7 @@ import com.example.myttrpgapp.presentation.auth.AuthViewModel
 import com.example.myttrpgapp.presentation.campaigns.campaignManager.CampaignViewModel
 import com.example.myttrpgapp.presentation.campaigns.campaignSearch.CampaignSearchViewModel
 import com.example.myttrpgapp.presentation.characters.CharacterListViewModel
+import com.example.myttrpgapp.presentation.characters.create.CharacterCreateViewModel
 import com.example.myttrpgapp.presentation.characterSheet.CharacterSheetViewModel
 import com.example.myttrpgapp.presentation.profile.ProfileViewModel
 import kotlinx.serialization.json.Json
@@ -39,6 +42,7 @@ val dataModule = module {
     single<FirebaseClientConfig> { firebaseClientConfig() }
     single { IdRegistry() }
     single<GoogleSignInProvider> { createGoogleSignInProvider() }
+    single<RememberedAccountStore> { createRememberedAccountStore() }
 
     // The token provider is resolved lazily: auth needs Data Connect for the profile
     // upsert, while Data Connect needs the auth token for every request.
@@ -51,7 +55,7 @@ val dataModule = module {
         )
     }
 
-    single<AuthRepository> { FirebaseAuthRepository(get(), get()) }
+    single<AuthRepository> { FirebaseAuthRepository(get(), get(), get()) }
     single<UserRepository> { UserRepositoryImpl(get(), get(), get()) }
     single<CharacterRepository> { CharacterRepositoryImpl(get(), get(), get()) }
     single<CampaignRepository> { CampaignRepositoryImpl(get(), get(), get()) }
@@ -62,6 +66,7 @@ val viewModelModule = module {
     viewModel { AuthViewModel(get(), get()) }
     viewModel { ProfileViewModel(get(), get(), get(), get()) }
     viewModel { CharacterListViewModel(get()) }
+    viewModel { CharacterCreateViewModel(get()) }
     viewModel { CampaignSearchViewModel(get()) }
     viewModel { CampaignViewModel(get()) }
     viewModel { CharacterSheetViewModel(get()) }

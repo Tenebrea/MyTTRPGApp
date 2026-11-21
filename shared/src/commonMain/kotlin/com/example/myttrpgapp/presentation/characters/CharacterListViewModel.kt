@@ -11,15 +11,18 @@ class CharacterListViewModel(
     CharacterListUiState(isLoading = true),
 ) {
 
-    init { launch { refresh() } }
+    init {
+        launch {
+            characterRepository.characters.collect { characters ->
+                setState { copy(characters = characters) }
+            }
+        }
+        launch { refresh() }
+    }
 
     private suspend fun refresh() {
         characterRepository.refresh()
-            .onSuccess {
-                setState {
-                    copy(characters = characterRepository.characters.value, isLoading = false)
-                }
-            }
+            .onSuccess { setState { copy(isLoading = false) } }
             .onFailure { error ->
                 setState { copy(isLoading = false, errorMessage = error.toAppException().userMessage) }
             }
@@ -27,20 +30,10 @@ class CharacterListViewModel(
 
     override fun onEvent(intent: CharacterListEvent) {
         when (intent) {
-            CharacterListEvent.CreateCharacter -> createCharacter()
+            CharacterListEvent.CreateCharacter -> sendEffect(CharacterListEffect.NavigateToCreateCharacter)
             is CharacterListEvent.DeleteCharacter -> deleteCharacter(intent.character.id)
             is CharacterListEvent.ExportCharacterToJson ->
                 sendEffect(CharacterListEffect.ExportCharacter(intent.character))
-        }
-    }
-
-    private fun createCharacter() {
-        launch {
-            characterRepository.createCharacter(name = "New Character", description = "")
-                .onSuccess { id -> sendEffect(CharacterListEffect.NavigateToCharacter(id)) }
-                .onFailure { error ->
-                    setState { copy(errorMessage = error.toAppException().userMessage) }
-                }
         }
     }
 

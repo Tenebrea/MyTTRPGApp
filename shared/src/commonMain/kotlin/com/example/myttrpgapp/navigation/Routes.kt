@@ -16,6 +16,9 @@ data object CharacterListScreen
 data object ProfileScreen
 
 @Serializable
+data object CharacterCreateScreen
+
+@Serializable
 data class CampaignDetailScreen(val campaignId: Int)
 
 @Serializable

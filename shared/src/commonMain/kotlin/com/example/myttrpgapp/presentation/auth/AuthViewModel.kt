@@ -13,11 +13,29 @@ class AuthViewModel(
     AuthUiState(isGoogleSignInAvailable = authRepository.isGoogleSignInAvailable),
 ) {
 
+    init {
+        launch {
+            authRepository.rememberedAccounts.collect { accounts ->
+                setState { copy(rememberedAccounts = accounts) }
+            }
+        }
+    }
+
     override fun onEvent(intent: AuthEvent) {
         when (intent) {
             is AuthEvent.OnUsernameChange -> setState { copy(username = intent.value, errorMessage = null) }
             is AuthEvent.OnEmailChange -> setState { copy(email = intent.value, errorMessage = null) }
             is AuthEvent.OnPasswordChange -> setState { copy(password = intent.value, errorMessage = null) }
+            is AuthEvent.OnRememberAccountChange -> setState { copy(rememberAccount = intent.value) }
+            is AuthEvent.OnSelectRememberedAccount -> setState {
+                copy(
+                    username = intent.username,
+                    password = "",
+                    isRegisterMode = false,
+                    errorMessage = null,
+                )
+            }
+            is AuthEvent.OnForgetAccount -> authRepository.forgetAccount(intent.username)
             AuthEvent.OnToggleMode -> setState { copy(isRegisterMode = !isRegisterMode, errorMessage = null) }
             AuthEvent.OnDismissError -> setState { copy(errorMessage = null) }
             AuthEvent.OnSubmit -> submit()
@@ -37,6 +55,7 @@ class AuthViewModel(
             }
             result
                 .onSuccess {
+                    if (snapshot.rememberAccount) authRepository.rememberAccount(snapshot.username)
                     userRepository.refresh()
                     sendEffect(AuthEffect.NavigateToApp)
                 }
@@ -51,6 +70,11 @@ class AuthViewModel(
         launch {
             authRepository.signInWithGoogle()
                 .onSuccess {
+                    if (currentState.rememberAccount) {
+                        authRepository.authState.value?.username
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let(authRepository::rememberAccount)
+                    }
                     userRepository.refresh()
                     sendEffect(AuthEffect.NavigateToApp)
                 }

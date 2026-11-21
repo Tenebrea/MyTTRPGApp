@@ -32,6 +32,8 @@ object DomainMappers {
         description = dto.description.orEmpty(),
         campaigns = emptyList(),
         characters = dto.characters_on_user.map { character(it, registry) },
+        username = dto.username,
+        avatarId = dto.avatarId,
     )
 
     fun character(dto: CharacterDto, registry: IdRegistry): PlayerCharacter {

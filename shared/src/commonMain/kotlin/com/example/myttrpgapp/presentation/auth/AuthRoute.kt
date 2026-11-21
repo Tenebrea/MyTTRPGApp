@@ -1,9 +1,13 @@
 package com.example.myttrpgapp.presentation.auth
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,7 +17,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -27,7 +34,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myhabitapp.ui.theme.TTRPGAppTheme
+import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.remove
+import org.jetbrains.compose.resources.painterResource
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AuthRoute(
     state: AuthUiState,
@@ -66,6 +77,40 @@ fun AuthRoute(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 )
 
+                if (!state.isRegisterMode && state.rememberedAccounts.isNotEmpty()) {
+                    Text(
+                        text = "Remembered accounts",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        state.rememberedAccounts.forEach { account ->
+                            InputChip(
+                                selected = state.username == account,
+                                onClick = { onEvent(AuthEvent.OnSelectRememberedAccount(account)) },
+                                label = { Text("@$account") },
+                                enabled = !state.isLoading,
+                                trailingIcon = {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.remove),
+                                        contentDescription = "Forget @$account",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .clickable {
+                                                onEvent(AuthEvent.OnForgetAccount(account))
+                                            }
+                                            .padding(2.dp),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = state.username,
                     onValueChange = { onEvent(AuthEvent.OnUsernameChange(it)) },
@@ -98,6 +143,22 @@ fun AuthRoute(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = state.rememberAccount,
+                        onCheckedChange = { onEvent(AuthEvent.OnRememberAccountChange(it)) },
+                        enabled = !state.isLoading,
+                    )
+                    Text(
+                        text = "Remember this account",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
 
                 state.errorMessage?.let { message ->
                     Text(

@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -33,17 +34,21 @@ import com.example.myttrpgapp.presentation.campaigns.campaignSearch.CampaignSear
 import com.example.myttrpgapp.presentation.campaigns.campaignSearch.CampaignSearchViewModel
 import com.example.myttrpgapp.presentation.characters.CharacterListRoute
 import com.example.myttrpgapp.presentation.characters.CharacterListViewModel
+import com.example.myttrpgapp.presentation.characters.create.CharacterCreateRoute
+import com.example.myttrpgapp.presentation.characters.create.CharacterCreateViewModel
 import com.example.myttrpgapp.presentation.characterSheet.CharacterSheetViewModel
 import com.example.myttrpgapp.presentation.characterSheet.EditCharacterRoute
 import com.example.myttrpgapp.presentation.characterSheet.PlayCharacterRoute
 import com.example.myttrpgapp.presentation.common.AuthEffect
 import com.example.myttrpgapp.presentation.common.CampaignEffect
 import com.example.myttrpgapp.presentation.common.CampaignSearchEffect
+import com.example.myttrpgapp.presentation.common.CharacterCreateEffect
 import com.example.myttrpgapp.presentation.common.CharacterListEffect
 import com.example.myttrpgapp.presentation.common.CharacterSheetEffect
 import com.example.myttrpgapp.presentation.common.ProfileEffect
 import com.example.myttrpgapp.presentation.profile.ProfileRoute
 import com.example.myttrpgapp.presentation.profile.ProfileViewModel
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -57,12 +62,30 @@ private val topLevelDestinations = listOf(
 fun AppNavHost(
     navController: NavHostController,
     startDestination: Any,
+    signedIn: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route.orEmpty()
     val showBottomBar = topLevelDestinations.any { (_, destination) ->
         route.contains(destination::class.simpleName ?: "")
+    }
+
+    // Auth transitions are driven from here, inside the host, because navigation
+    // before `NavHost` installs its graph throws "You must call setGraph()".
+    // Keying on `signedIn` only means normal navigation between app screens is untouched.
+    LaunchedEffect(signedIn) {
+        // `currentBackStackEntryFlow` replays the entry created by `NavHost`, so this
+        // waits for the graph to be installed instead of reading it too early.
+        val entry = navController.currentBackStackEntryFlow.first()
+        val onAuthScreen = entry.destination.hasRoute<AuthScreen>()
+        val shouldRedirect = if (signedIn) onAuthScreen else !onAuthScreen
+        if (!shouldRedirect) return@LaunchedEffect
+
+        navController.navigate(if (signedIn) CampaignSearchScreen else AuthScreen) {
+            popUpTo(0) { inclusive = true }
+            launchSingleTop = true
+        }
     }
 
     Scaffold(
@@ -148,7 +171,10 @@ fun AppNavHost(
                         when (effect) {
                             is CharacterListEffect.NavigateToCharacter ->
                                 navController.navigate(CharacterDetailScreen(effect.characterId))
-                            else -> Unit
+                            CharacterListEffect.NavigateToCreateCharacter ->
+                                navController.navigate(CharacterCreateScreen)
+                            is CharacterListEffect.ShowMessage -> Unit
+                            is CharacterListEffect.ExportCharacter -> Unit
                         }
                     }
                 }
@@ -157,6 +183,24 @@ fun AppNavHost(
                     onEvent = viewModel::onEvent,
                     onCardClick = { navController.navigate(CharacterDetailScreen(it.id)) },
                 )
+            }
+
+            composable<CharacterCreateScreen> {
+                val viewModel = koinViewModel<CharacterCreateViewModel>()
+                val state by viewModel.state.collectAsState()
+                LaunchedEffect(Unit) {
+                    viewModel.effects.collect { effect ->
+                        when (effect) {
+                            is CharacterCreateEffect.NavigateToCharacter ->
+                                navController.navigate(CharacterDetailScreen(effect.characterId)) {
+                                    popUpTo<CharacterCreateScreen> { inclusive = true }
+                                }
+                            CharacterCreateEffect.NavigateBack -> navController.popBackStack()
+                            is CharacterCreateEffect.ShowMessage -> Unit
+                        }
+                    }
+                }
+                CharacterCreateRoute(uiState = state, onEvent = viewModel::onEvent)
             }
 
             composable<ProfileScreen> {

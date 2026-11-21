@@ -18,8 +18,15 @@ sealed interface ProfileEffect {
 
 sealed interface CharacterListEffect {
     data class NavigateToCharacter(val characterId: Int) : CharacterListEffect
+    data object NavigateToCreateCharacter : CharacterListEffect
     data class ExportCharacter(val character: PlayerCharacter) : CharacterListEffect
     data class ShowMessage(val text: String) : CharacterListEffect
+}
+
+sealed interface CharacterCreateEffect {
+    data class NavigateToCharacter(val characterId: Int) : CharacterCreateEffect
+    data object NavigateBack : CharacterCreateEffect
+    data class ShowMessage(val text: String) : CharacterCreateEffect
 }
 
 sealed interface CampaignSearchEffect {

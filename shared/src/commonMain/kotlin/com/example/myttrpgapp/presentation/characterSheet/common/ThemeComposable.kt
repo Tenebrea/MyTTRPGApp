@@ -242,12 +242,21 @@ fun Counter(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             for (i in 1..maxCount) {
+                val isSelected = i <= count
                 Image(
-                    painter = if (i <= count) painterResource(Res.drawable.status_selected) else painterResource(
-                        Res.drawable.status_selectable
-                    ),
-                    contentDescription = "Current $name level $i",
-                    modifier = Modifier.clickable { onClick(i) }.height(lineHeightDp)
+                    painter = if (isSelected) {
+                        painterResource(Res.drawable.status_selected)
+                    } else {
+                        painterResource(Res.drawable.status_selectable)
+                    },
+                    contentDescription = if (isSelected) {
+                        "$name level $i selected (tap to unselect)"
+                    } else {
+                        "$name level $i (tap to select)"
+                    },
+                    modifier = Modifier
+                        .clickable { onClick(if (i == count) i - 1 else i) }
+                        .height(lineHeightDp)
                 )
             }
         }

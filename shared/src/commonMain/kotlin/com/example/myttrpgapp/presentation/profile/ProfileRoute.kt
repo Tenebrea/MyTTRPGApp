@@ -69,7 +69,6 @@ fun ProfileRoute(
     onSaveClick: () -> Unit = { onEvent(ProfileEvent.OnSaveClick) },
     onCancelEditClick: () -> Unit = { onEvent(ProfileEvent.OnCancelEditClick) },
     onNameChange: (String) -> Unit = { onEvent(ProfileEvent.OnNameChange(it)) },
-    onEmailChange: (String) -> Unit = { onEvent(ProfileEvent.OnEmailChange(it)) },
     onDescriptionChange: (String) -> Unit = { onEvent(ProfileEvent.OnDescriptionChange(it)) },
     onAvatarSelect: (UserAvatars) -> Unit = { onEvent(ProfileEvent.OnAvatarSelect(it)) },
     onCampaignClick: (Campaign) -> Unit = { onEvent(ProfileEvent.OnCampaignClick(it)) },
@@ -120,7 +119,6 @@ fun ProfileRoute(
                         onSaveClick = onSaveClick,
                         onCancelEditClick = onCancelEditClick,
                         onNameChange = onNameChange,
-                        onEmailChange = onEmailChange,
                         onAvatarSelect = onAvatarSelect
                     )
                 }
@@ -237,7 +235,6 @@ private fun ProfileHeaderCard(
     onSaveClick: () -> Unit,
     onCancelEditClick: () -> Unit,
     onNameChange: (String) -> Unit,
-    onEmailChange: (String) -> Unit,
     onAvatarSelect: (UserAvatars) -> Unit
 ) {
     Card(
@@ -270,11 +267,25 @@ private fun ProfileHeaderCard(
                     }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = onCancelEditClick) {
+                        OutlinedButton(
+                            onClick = onCancelEditClick,
+                            enabled = !uiState.isSaving,
+                        ) {
                             Text("Cancel")
                         }
-                        Button(onClick = onSaveClick) {
-                            Text("Save")
+                        Button(
+                            onClick = onSaveClick,
+                            enabled = !uiState.isSaving,
+                        ) {
+                            if (uiState.isSaving) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            } else {
+                                Text("Save")
+                            }
                         }
                     }
                 }
@@ -333,21 +344,35 @@ private fun ProfileHeaderCard(
                 }
             }
 
-            // Name & Email Fields or Display
+            // Name & account identity
+            // The Data Connect row stores the canonical username; the auth identity is
+            // only a fallback while the profile query is still loading.
+            val username = uiState.user.username
+                .takeIf { it.isNotBlank() }
+                ?: uiState.authUser?.username.orEmpty()
+            val email = uiState.user.email.ifBlank { uiState.authUser?.email.orEmpty() }
+
             if (!uiState.isEditing) {
                 Text(
-                    text = uiState.user.name.ifBlank { "Adventurer" },
+                    text = uiState.user.name.ifBlank { username.ifBlank { "Adventurer" } },
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
-                if (uiState.user.email.isNotBlank()) {
+                if (username.isNotBlank()) {
+                    Text(
+                        text = "@$username",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                if (email.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Text(
-                            text = uiState.user.email,
+                            text = email,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -358,8 +383,9 @@ private fun ProfileHeaderCard(
                 OutlinedTextField(
                     value = uiState.editName,
                     onValueChange = onNameChange,
-                    label = { Text("Name") },
+                    label = { Text("Display name") },
                     singleLine = true,
+                    enabled = !uiState.isSaving,
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -367,17 +393,21 @@ private fun ProfileHeaderCard(
                     )
                 )
 
-                OutlinedTextField(
-                    value = uiState.editEmail,
-                    onValueChange = onEmailChange,
-                    label = { Text("Email") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                // Username and the auth email identify the login and are read-only here.
+                if (username.isNotBlank()) {
+                    Text(
+                        text = "Username: @$username",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                )
+                }
+                if (email.isNotBlank()) {
+                    Text(
+                        text = "Email: $email",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -719,7 +749,8 @@ fun ProfileRoutePreview() {
             password = "",
             description = "Veteran Dungeon Master and Spellcaster with a fondness for mysterious quests and legendary artifacts.",
             campaigns = emptyList(),
-            characters = emptyList()
+            characters = emptyList(),
+            username = "elminster",
         )
         ProfileRoute(
             uiState = ProfileUiState(
@@ -741,7 +772,8 @@ fun ProfileRouteEditPreview() {
             password = "",
             description = "Veteran Dungeon Master and Spellcaster.",
             campaigns = emptyList(),
-            characters = emptyList()
+            characters = emptyList(),
+            username = "elminster",
         )
         ProfileRoute(
             uiState = ProfileUiState(
@@ -749,7 +781,6 @@ fun ProfileRouteEditPreview() {
                 selectedAvatar = UserAvatars.AVATAR2,
                 isEditing = true,
                 editName = "Elminster",
-                editEmail = "elminster@shadowdale.realm",
                 editDescription = "Veteran Dungeon Master and Spellcaster."
             )
         )

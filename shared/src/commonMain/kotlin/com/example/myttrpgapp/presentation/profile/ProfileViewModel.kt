@@ -1,6 +1,7 @@
 package com.example.myttrpgapp.presentation.profile
 
 import com.example.myttrpgapp.data.repository.toAppException
+import com.example.myttrpgapp.domain.model.User
 import com.example.myttrpgapp.domain.model.UserAvatars
 import com.example.myttrpgapp.domain.repository.AuthRepository
 import com.example.myttrpgapp.domain.repository.CampaignRepository
@@ -8,6 +9,7 @@ import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.domain.repository.UserRepository
 import com.example.myttrpgapp.presentation.common.MviViewModel
 import com.example.myttrpgapp.presentation.common.ProfileEffect
+import kotlinx.coroutines.flow.combine
 
 class ProfileViewModel(
     private val userRepository: UserRepository,
@@ -18,21 +20,29 @@ class ProfileViewModel(
 
     init {
         launch {
+            authRepository.authState.collect { authUser ->
+                setState { copy(authUser = authUser) }
+            }
+        }
+
+        launch {
+            userRepository.profile.collect { user ->
+                if (user != null) applyUser(user)
+            }
+        }
+
+        launch {
+            combine(characterRepository.characters, campaignRepository.campaigns) { characters, campaigns ->
+                characters to campaigns
+            }.collect { (characters, campaigns) ->
+                setState { copy(user = user.copy(characters = characters, campaigns = campaigns)) }
+            }
+        }
+
+        launch {
             characterRepository.refresh()
             campaignRepository.refresh()
-            userRepository.refresh().onSuccess { user ->
-                if (user != null) {
-                    setState {
-                        copy(
-                            user = user,
-                            editName = user.name,
-                            editEmail = user.email,
-                            editDescription = user.description,
-                            selectedAvatar = avatarFor(user),
-                        )
-                    }
-                }
-            }.onFailure { error ->
+            userRepository.refresh().onFailure { error ->
                 setState { copy(errorMessage = error.toAppException().userMessage) }
             }
             setState { copy(isLoading = false) }
@@ -45,7 +55,6 @@ class ProfileViewModel(
                 copy(
                     isEditing = true,
                     editName = user.name,
-                    editEmail = user.email,
                     editDescription = user.description,
                     errorMessage = null,
                 )
@@ -55,14 +64,12 @@ class ProfileViewModel(
                 copy(
                     isEditing = false,
                     editName = user.name,
-                    editEmail = user.email,
                     editDescription = user.description,
                     errorMessage = null,
                 )
             }
 
             is ProfileEvent.OnNameChange -> setState { copy(editName = intent.name) }
-            is ProfileEvent.OnEmailChange -> setState { copy(editEmail = intent.email) }
             is ProfileEvent.OnDescriptionChange -> setState { copy(editDescription = intent.description) }
             is ProfileEvent.OnAvatarSelect -> setState { copy(selectedAvatar = intent.avatar) }
 
@@ -79,20 +86,45 @@ class ProfileViewModel(
         }
     }
 
+    private fun applyUser(user: User) {
+        setState {
+            copy(
+                // Repository lists carry the richer models (themes, tags, portraits);
+                // keep them when the profile query only returns a shallow copy.
+                user = user.copy(
+                    campaigns = this.user.campaigns.ifEmpty { user.campaigns },
+                    characters = this.user.characters.ifEmpty { user.characters },
+                ),
+                selectedAvatar = avatarFor(user),
+                editName = if (isEditing) editName else user.name,
+                editDescription = if (isEditing) editDescription else user.description,
+            )
+        }
+    }
+
     private fun save() {
         val snapshot = currentState
-        setState { copy(isLoading = true, errorMessage = null) }
+        if (snapshot.isSaving) return
+
+        val name = snapshot.editName.trim()
+        if (name.isEmpty()) {
+            setState { copy(errorMessage = "Enter a display name") }
+            return
+        }
+
+        setState { copy(isSaving = true, errorMessage = null) }
         launch {
             userRepository.updateProfile(
-                name = snapshot.editName,
-                description = snapshot.editDescription,
+                name = name,
+                description = snapshot.editDescription.trim(),
                 avatarId = snapshot.selectedAvatar.ordinal + 1,
             ).onSuccess {
-                setState { copy(isEditing = false) }
+                setState { copy(isEditing = false, isSaving = false) }
             }.onFailure { error ->
-                setState { copy(errorMessage = error.toAppException().userMessage) }
+                setState {
+                    copy(isSaving = false, errorMessage = error.toAppException().userMessage)
+                }
             }
-            setState { copy(isLoading = false) }
         }
     }
 
@@ -103,6 +135,6 @@ class ProfileViewModel(
         }
     }
 
-    // The domain User has no avatar field; keep the default until a richer model exists.
-    private fun avatarFor(user: com.example.myttrpgapp.domain.model.User): UserAvatars = UserAvatars.AVATAR1
+    private fun avatarFor(user: User): UserAvatars =
+        UserAvatars.entries.getOrNull(user.avatarId - 1) ?: UserAvatars.AVATAR1
 }

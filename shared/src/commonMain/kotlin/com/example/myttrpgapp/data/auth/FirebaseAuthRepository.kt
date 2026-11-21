@@ -21,12 +21,16 @@ import kotlinx.serialization.json.put
 class FirebaseAuthRepository(
     private val dataConnect: DataConnectClient,
     private val googleSignIn: GoogleSignInProvider,
+    private val accountStore: RememberedAccountStore,
 ) : AuthRepository {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _authState = MutableStateFlow(Firebase.auth.currentUser?.toAuthUser())
     override val authState: StateFlow<AuthUser?> = _authState.asStateFlow()
+
+    private val _rememberedAccounts = MutableStateFlow(accountStore.load())
+    override val rememberedAccounts: StateFlow<List<String>> = _rememberedAccounts.asStateFlow()
 
     override val isGoogleSignInAvailable: Boolean
         get() = googleSignIn.isAvailable
@@ -70,6 +74,9 @@ class FirebaseAuthRepository(
             GoogleAuthProvider.credential(idToken = idToken, accessToken = null),
         )
         val user = Firebase.auth.currentUser ?: return@runCatching
+        // Publish the identity now so callers can remember the account immediately;
+        // the auth-state collector will emit the same value again.
+        _authState.value = user.toAuthUser()
         val base = user.displayName?.takeIf { it.isNotBlank() }
             ?: user.email?.substringBefore('@')?.takeIf { it.isNotBlank() }
             ?: "player"
@@ -78,6 +85,25 @@ class FirebaseAuthRepository(
             email = user.email.orEmpty(),
             displayName = user.displayName ?: base,
         )
+    }
+
+    override fun rememberAccount(username: String) {
+        // Only valid usernames can be replayed on the auth form. Google identities use
+        // a display name here, so they are skipped; Google has its own account picker.
+        if (UsernameRules.validate(username) != null) return
+        val normalized = UsernameRules.normalize(username)
+
+        val updated = (listOf(normalized) + _rememberedAccounts.value.filterNot { it == normalized })
+            .take(MAX_REMEMBERED_ACCOUNTS)
+        _rememberedAccounts.value = updated
+        accountStore.save(updated)
+    }
+
+    override fun forgetAccount(username: String) {
+        val normalized = UsernameRules.normalize(username)
+        val updated = _rememberedAccounts.value.filterNot { it == normalized }
+        _rememberedAccounts.value = updated
+        accountStore.save(updated)
     }
 
     override suspend fun logout() {
@@ -116,6 +142,7 @@ class FirebaseAuthRepository(
 
     private companion object {
         const val MIN_PASSWORD_LENGTH = 6
+        const val MAX_REMEMBERED_ACCOUNTS = 5
         val EMAIL_PATTERN = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
     }
 }

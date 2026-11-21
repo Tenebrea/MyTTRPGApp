@@ -23,6 +23,7 @@ fun App() {
         AppNavHost(
             navController = navController,
             startDestination = startDestination,
+            signedIn = signedIn,
         )
     }
 }

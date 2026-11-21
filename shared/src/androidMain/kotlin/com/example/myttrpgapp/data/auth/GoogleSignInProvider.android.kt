@@ -1,6 +1,7 @@
 package com.example.myttrpgapp.data.auth
 
 import android.app.Activity
+import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -8,9 +9,10 @@ import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 
-/** Set by the Android entry point so Credential Manager can attach to the running activity. */
+/** Set by the Android entry point so platform services can reach the running app. */
 object AndroidHost {
     var activity: Activity? = null
+    var appContext: Context? = null
 }
 
 actual fun createGoogleSignInProvider(): GoogleSignInProvider = AndroidGoogleSignInProvider()

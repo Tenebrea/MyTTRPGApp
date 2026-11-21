@@ -9,5 +9,8 @@ data class User(
     val password: String,
     val description: String,
     val campaigns: List<Campaign>,
-    val characters: List<PlayerCharacter>
+    val characters: List<PlayerCharacter>,
+    val username: String = "",
+    /** One-based index into [UserAvatars.entries]. */
+    val avatarId: Int = 1,
 )

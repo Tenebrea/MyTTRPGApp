@@ -66,10 +66,16 @@ fun AppNavHost(
     modifier: Modifier = Modifier,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val route = backStackEntry?.destination?.route.orEmpty()
-    val showBottomBar = topLevelDestinations.any { (_, destination) ->
-        route.contains(destination::class.simpleName ?: "")
+    val destination = backStackEntry?.destination
+    val selectedTab = when {
+        destination?.hasRoute<CampaignSearchScreen>() == true -> NavRoutes.CAMPAIGNS
+        destination?.hasRoute<CharacterListScreen>() == true ||
+            destination?.hasRoute<CharacterDetailScreen>() == true -> NavRoutes.CHARACTERS
+
+        destination?.hasRoute<ProfileScreen>() == true -> NavRoutes.PROFILE
+        else -> null
     }
+    val showBottomBar = selectedTab != null
 
     // Auth transitions are driven from here, inside the host, because navigation
     // before `NavHost` installs its graph throws "You must call setGraph()".
@@ -99,7 +105,7 @@ fun AppNavHost(
                 ) {
                     topLevelDestinations.forEach { (tab, destination) ->
                         NavigationBarItem(
-                            selected = route.contains(destination::class.simpleName ?: ""),
+                            selected = tab == selectedTab,
                             onClick = {
                                 navController.navigate(destination) {
                                     popUpTo(navController.graph.findStartDestination().id) {
@@ -174,7 +180,6 @@ fun AppNavHost(
                             CharacterListEffect.NavigateToCreateCharacter ->
                                 navController.navigate(CharacterCreateScreen)
                             is CharacterListEffect.ShowMessage -> Unit
-                            is CharacterListEffect.ExportCharacter -> Unit
                         }
                     }
                 }
@@ -255,7 +260,6 @@ fun AppNavHost(
                         uiState = state,
                         onEvent = viewModel::onEvent,
                         onFinishEditingClick = { editing = false },
-                        onEditTheme = {},
                     )
                 } else {
                     PlayCharacterRoute(

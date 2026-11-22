@@ -53,6 +53,7 @@ import myttrpgapp.shared.generated.resources.remove
 import myttrpgapp.shared.generated.resources.status
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun DiceRollDialog(
@@ -81,16 +82,15 @@ fun DiceRollDialogContent(
 ) {
     val character = uiState.character
 
-    // Theme Tags set (Eligible for burning - Theme power/weakness tags)
+    // Theme names are power tags too and participate in rolls and burning.
+    val themeNames = listOf(character.fellowshipTheme.name) + character.themes.map { it.name }
     val fellowshipPowerTags = character.fellowshipTheme.powerTags
     val fellowshipWeaknessTags = character.fellowshipTheme.weaknessTags
     val themePowerTags = character.themes.flatMap { it.powerTags }
     val themeWeaknessTags = character.themes.flatMap { it.weaknessTags }
 
-    val themeTags = (fellowshipPowerTags + fellowshipWeaknessTags + themePowerTags + themeWeaknessTags).toSet()
-
     // Grouping Tags by TagCategory
-    val powerTags = (fellowshipPowerTags + themePowerTags).distinctBy { it.id }
+    val powerTags = (themeNames + fellowshipPowerTags + themePowerTags).distinctBy { it.id }
     val weaknessTags = (fellowshipWeaknessTags + themeWeaknessTags).distinctBy { it.id }
     val backpackTags = character.backpackTags
     val storyTags = character.storyTags
@@ -193,8 +193,9 @@ fun DiceRollDialogContent(
                                 tag = tag,
                                 isHelpful = tag in uiState.selectedHelpfulTags,
                                 isWeakening = tag in uiState.selectedWeakeningTags,
-                                isBurned = tag in uiState.burnedTags,
-                                isEligibleToBurn = tag in themeTags,
+                                isBurned = tag.tagState == TagState.BURNING,
+                                isBurning = uiState.burningTags.any { it.id == tag.id },
+                                isEligibleToBurn = tag.tagCategory == TagCategory.POWER,
                                 onToggleHelpful = { onEvent(CharacterSheetEvent.OnToggleHelpfulTag(tag)) },
                                 onToggleWeakening = { onEvent(CharacterSheetEvent.OnToggleWeakeningTag(tag)) },
                                 onToggleBurn = { onEvent(CharacterSheetEvent.OnToggleBurnTag(tag)) }
@@ -228,8 +229,9 @@ fun DiceRollDialogContent(
                                 tag = tag,
                                 isHelpful = tag in uiState.selectedHelpfulTags,
                                 isWeakening = tag in uiState.selectedWeakeningTags,
-                                isBurned = tag in uiState.burnedTags,
-                                isEligibleToBurn = tag in themeTags,
+                                isBurned = tag.tagState == TagState.BURNING,
+                                isBurning = uiState.burningTags.any { it.id == tag.id },
+                                isEligibleToBurn = tag.tagCategory == TagCategory.POWER,
                                 onToggleHelpful = { onEvent(CharacterSheetEvent.OnToggleHelpfulTag(tag)) },
                                 onToggleWeakening = { onEvent(CharacterSheetEvent.OnToggleWeakeningTag(tag)) },
                                 onToggleBurn = { onEvent(CharacterSheetEvent.OnToggleBurnTag(tag)) }
@@ -264,6 +266,7 @@ fun DiceRollDialogContent(
                                 isHelpful = tag in uiState.selectedHelpfulTags,
                                 isWeakening = tag in uiState.selectedWeakeningTags,
                                 isBurned = false,
+                                isBurning = false,
                                 isEligibleToBurn = false,
                                 onToggleHelpful = { onEvent(CharacterSheetEvent.OnToggleHelpfulTag(tag)) },
                                 onToggleWeakening = { onEvent(CharacterSheetEvent.OnToggleWeakeningTag(tag)) },
@@ -299,6 +302,7 @@ fun DiceRollDialogContent(
                                 isHelpful = tag in uiState.selectedHelpfulTags,
                                 isWeakening = tag in uiState.selectedWeakeningTags,
                                 isBurned = false,
+                                isBurning = false,
                                 isEligibleToBurn = false,
                                 onToggleHelpful = { onEvent(CharacterSheetEvent.OnToggleHelpfulTag(tag)) },
                                 onToggleWeakening = { onEvent(CharacterSheetEvent.OnToggleWeakeningTag(tag)) },
@@ -379,7 +383,12 @@ fun DiceRollDialogContent(
                     Slider(
                         value = uiState.mightDifference.toFloat(),
                         onValueChange = { newValue ->
-                            onEvent(CharacterSheetEvent.OnMightDifferenceChange(newValue.toInt()))
+                            // Slider values are floats; truncation skips values like -2 and +1.
+                            onEvent(
+                                CharacterSheetEvent.OnMightDifferenceChange(
+                                    newValue.roundToInt().coerceIn(-6, 6),
+                                ),
+                            )
                         },
                         valueRange = -6f..6f,
                         steps = 11,
@@ -480,6 +489,7 @@ private fun DialogTagItem(
     isHelpful: Boolean,
     isWeakening: Boolean,
     isBurned: Boolean,
+    isBurning: Boolean,
     isEligibleToBurn: Boolean,
     onToggleHelpful: () -> Unit,
     onToggleWeakening: () -> Unit,
@@ -487,13 +497,13 @@ private fun DialogTagItem(
     modifier: Modifier = Modifier
 ) {
     val isScratched = tag.tagState == TagState.SCRATCHED
-    val isBurningState = tag.tagState == TagState.BURNING || isBurned
+    val isBurningState = isBurned || isBurning
 
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(10.dp),
         color = when {
-            isBurned -> MaterialTheme.colorScheme.errorContainer
+            isBurningState -> MaterialTheme.colorScheme.errorContainer
             isHelpful -> MaterialTheme.colorScheme.primaryContainer
             isWeakening -> MaterialTheme.colorScheme.secondaryContainer
             else -> MaterialTheme.colorScheme.surfaceVariant
@@ -520,7 +530,7 @@ private fun DialogTagItem(
                     textDecoration = if (isScratched) TextDecoration.LineThrough else TextDecoration.None
                 ),
                 color = when {
-                    isBurned -> MaterialTheme.colorScheme.onErrorContainer
+                    isBurningState -> MaterialTheme.colorScheme.onErrorContainer
                     isHelpful -> MaterialTheme.colorScheme.onPrimaryContainer
                     isWeakening -> MaterialTheme.colorScheme.onSecondaryContainer
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -531,7 +541,7 @@ private fun DialogTagItem(
             Surface(
                 shape = RoundedCornerShape(6.dp),
                 color = if (isHelpful) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                modifier = Modifier.clickable { onToggleHelpful() }
+                modifier = Modifier.clickable(enabled = !isBurningState) { onToggleHelpful() }
             ) {
                 Text(
                     text = "+1",
@@ -545,7 +555,7 @@ private fun DialogTagItem(
             Surface(
                 shape = RoundedCornerShape(6.dp),
                 color = if (isWeakening) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                modifier = Modifier.clickable { onToggleWeakening() }
+                modifier = Modifier.clickable(enabled = !isBurningState) { onToggleWeakening() }
             ) {
                 Text(
                     text = "-1",
@@ -555,12 +565,16 @@ private fun DialogTagItem(
                 )
             }
 
-            // Burn Button (ONLY for theme tags)
+            // Burn Button (+3 instead of +1; power tags only)
             if (isEligibleToBurn) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = if (isBurned) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                    modifier = Modifier.clickable { onToggleBurn() }
+                    color = if (isBurningState) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
+                    },
+                    modifier = Modifier.clickable(enabled = !isBurned) { onToggleBurn() }
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -568,15 +582,19 @@ private fun DialogTagItem(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.burning),
-                            contentDescription = "Burn",
+                            contentDescription = "Burn for +3",
                             modifier = Modifier.size(12.dp),
-                            tint = if (isBurned) Color.White else MaterialTheme.colorScheme.error
+                            tint = if (isBurningState) Color.White else MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
-                            text = "Burn",
+                            text = when {
+                                isBurned -> "Burnt"
+                                isBurning -> "Burning +3"
+                                else -> "+3 Burn"
+                            },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isBurned) Color.White else MaterialTheme.colorScheme.error
+                            color = if (isBurningState) Color.White else MaterialTheme.colorScheme.error
                         )
                     }
                 }

@@ -38,7 +38,7 @@ interface CharacterRepository {
 
     suspend fun removeStatus(status: Status): Result<Unit>
 
-    suspend fun addTheme(characterId: Int, name: String): Result<Int>
+    suspend fun addTheme(characterId: Int, name: String, group: String, quest: String): Result<Int>
 
     suspend fun updateTheme(theme: Theme): Result<Unit>
 

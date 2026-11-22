@@ -1,7 +1,5 @@
 package com.example.myttrpgapp.presentation.common
 
-import com.example.myttrpgapp.domain.model.PlayerCharacter
-
 /** One-shot events that must not live in an immutable screen state. */
 
 sealed interface AuthEffect {
@@ -19,7 +17,6 @@ sealed interface ProfileEffect {
 sealed interface CharacterListEffect {
     data class NavigateToCharacter(val characterId: Int) : CharacterListEffect
     data object NavigateToCreateCharacter : CharacterListEffect
-    data class ExportCharacter(val character: PlayerCharacter) : CharacterListEffect
     data class ShowMessage(val text: String) : CharacterListEffect
 }
 

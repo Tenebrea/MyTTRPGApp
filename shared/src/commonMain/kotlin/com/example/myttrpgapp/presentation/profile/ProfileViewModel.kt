@@ -56,6 +56,7 @@ class ProfileViewModel(
                     isEditing = true,
                     editName = user.name,
                     editDescription = user.description,
+                    draftAvatar = selectedAvatar,
                     errorMessage = null,
                 )
             }
@@ -65,13 +66,14 @@ class ProfileViewModel(
                     isEditing = false,
                     editName = user.name,
                     editDescription = user.description,
+                    draftAvatar = selectedAvatar,
                     errorMessage = null,
                 )
             }
 
             is ProfileEvent.OnNameChange -> setState { copy(editName = intent.name) }
             is ProfileEvent.OnDescriptionChange -> setState { copy(editDescription = intent.description) }
-            is ProfileEvent.OnAvatarSelect -> setState { copy(selectedAvatar = intent.avatar) }
+            is ProfileEvent.OnAvatarSelect -> setState { copy(draftAvatar = intent.avatar) }
 
             ProfileEvent.OnSaveClick -> save()
             is ProfileEvent.OnCampaignClick ->
@@ -88,6 +90,7 @@ class ProfileViewModel(
 
     private fun applyUser(user: User) {
         setState {
+            val persistedAvatar = avatarFor(user)
             copy(
                 // Repository lists carry the richer models (themes, tags, portraits);
                 // keep them when the profile query only returns a shallow copy.
@@ -95,7 +98,8 @@ class ProfileViewModel(
                     campaigns = this.user.campaigns.ifEmpty { user.campaigns },
                     characters = this.user.characters.ifEmpty { user.characters },
                 ),
-                selectedAvatar = avatarFor(user),
+                selectedAvatar = persistedAvatar,
+                draftAvatar = if (isEditing) draftAvatar else persistedAvatar,
                 editName = if (isEditing) editName else user.name,
                 editDescription = if (isEditing) editDescription else user.description,
             )
@@ -112,17 +116,42 @@ class ProfileViewModel(
             return
         }
 
+        val description = snapshot.editDescription.trim()
+        val avatar = snapshot.draftAvatar
+        val avatarId = avatar.ordinal + 1
+
         setState { copy(isSaving = true, errorMessage = null) }
         launch {
             userRepository.updateProfile(
                 name = name,
-                description = snapshot.editDescription.trim(),
-                avatarId = snapshot.selectedAvatar.ordinal + 1,
+                description = description,
+                avatarId = avatarId,
             ).onSuccess {
-                setState { copy(isEditing = false, isSaving = false) }
+                // Commit locally as well: the repository refresh may race with this
+                // state update, and the UI must not depend on its timing.
+                setState {
+                    copy(
+                        user = user.copy(
+                            name = name,
+                            description = description,
+                            avatarId = avatarId,
+                        ),
+                        selectedAvatar = avatar,
+                        draftAvatar = avatar,
+                        editName = name,
+                        editDescription = description,
+                        isEditing = false,
+                        isSaving = false,
+                        errorMessage = null,
+                    )
+                }
             }.onFailure { error ->
                 setState {
-                    copy(isSaving = false, errorMessage = error.toAppException().userMessage)
+                    copy(
+                        isSaving = false,
+                        draftAvatar = selectedAvatar,
+                        errorMessage = error.toAppException().userMessage,
+                    )
                 }
             }
         }

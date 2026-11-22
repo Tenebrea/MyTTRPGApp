@@ -294,7 +294,7 @@ private fun ProfileHeaderCard(
             // Avatar Display
             Box(contentAlignment = Alignment.BottomEnd) {
                 Image(
-                    painter = painterResource(uiState.selectedAvatar.avatar),
+                    painter = painterResource(uiState.displayedAvatar.avatar),
                     contentDescription = "User Avatar",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
@@ -324,7 +324,7 @@ private fun ProfileHeaderCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         UserAvatars.entries.forEach { avatar ->
-                            val isSelected = uiState.selectedAvatar == avatar
+                            val isSelected = uiState.draftAvatar == avatar
                             Image(
                                 painter = painterResource(avatar.avatar),
                                 contentDescription = avatar.name,

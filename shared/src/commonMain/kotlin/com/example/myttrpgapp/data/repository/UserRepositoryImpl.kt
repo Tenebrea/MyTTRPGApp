@@ -42,7 +42,22 @@ class UserRepositoryImpl(
                     put("avatarId", avatarId)
                 },
             )
-            refresh().getOrThrow()
+            // The mutation itself confirms the write. The follow-up query is only a
+            // best-effort refresh: Data Connect can briefly return the previous
+            // document, and that must not turn a successful save into an error.
+            val previous = _profile.value
+            val updated = refresh().getOrNull()
+            if (updated == null ||
+                updated.name != name ||
+                updated.description != description ||
+                updated.avatarId != avatarId
+            ) {
+                _profile.value = (updated ?: previous)?.copy(
+                    name = name,
+                    description = description,
+                    avatarId = avatarId,
+                )
+            }
             Unit
         }.mapDataError()
 

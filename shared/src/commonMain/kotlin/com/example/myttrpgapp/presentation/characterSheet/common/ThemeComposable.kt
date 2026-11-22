@@ -43,6 +43,7 @@ import org.jetbrains.compose.resources.painterResource
 fun ThemeComposable(
     theme: Theme,
     modifier: Modifier = Modifier,
+    onThemeNameClick: (Theme) -> Unit,
     onPowerTagClick: (Tag) -> Unit,
     onWeaknessTagClick: (Tag) -> Unit,
     onImproveClick: (Int) -> Unit,
@@ -90,26 +91,28 @@ fun ThemeComposable(
                     )
                     TagComposable(
                         tag = theme.name,
-                        onClick = { onPowerTagClick(theme.name) },
+                        onClick = { onThemeNameClick(theme) },
                         isThemeName = true
                     )
                 }
-                OutlinedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp)
+                if (theme.description.isNotBlank()) {
+                    OutlinedCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text(
-                            text = "Description",
-                            style = MaterialTheme.typography.displaySmall,
-                        )
-                        Text(
-                            text = theme.description,
-                            modifier = Modifier.padding(top = 8.dp),
-                            maxLines = 5,
-                        )
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text(
+                                text = "Description",
+                                style = MaterialTheme.typography.displaySmall,
+                            )
+                            Text(
+                                text = theme.description,
+                                modifier = Modifier.padding(top = 8.dp),
+                                maxLines = 5,
+                            )
+                        }
                     }
                 }
 
@@ -324,6 +327,7 @@ fun ThemeComposablePreview() {
                 group = "Magic",
                 might = Might.ORIGIN
             ),
+            onThemeNameClick = {},
             onPowerTagClick = {},
             onWeaknessTagClick = {},
             onImproveClick = {},

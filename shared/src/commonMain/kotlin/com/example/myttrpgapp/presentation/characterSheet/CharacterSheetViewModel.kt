@@ -5,6 +5,8 @@ import com.example.myttrpgapp.domain.model.statuses.Status
 import com.example.myttrpgapp.domain.model.tags.Tag
 import com.example.myttrpgapp.domain.model.tags.TagCategory
 import com.example.myttrpgapp.domain.model.tags.TagState
+import com.example.myttrpgapp.domain.model.themes.Might
+import com.example.myttrpgapp.domain.model.themes.SpecialImprovement
 import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.presentation.common.CharacterSheetEffect
@@ -62,6 +64,14 @@ class CharacterSheetViewModel(
 
             is CharacterSheetEvent.OnBackpackTagClick -> updateCharacter {
                 copy(character = character.copy(backpackTags = toggle(character.backpackTags, intent.tag)))
+            }
+
+            is CharacterSheetEvent.OnStoryTagClick -> updateCharacter {
+                copy(character = character.copy(storyTags = toggle(character.storyTags, intent.tag)))
+            }
+
+            is CharacterSheetEvent.OnThemeNameClick -> updateTheme(intent.themeId) { theme ->
+                theme.copy(name = theme.name.copy(tagState = nextState(theme.name.tagState)))
             }
 
             is CharacterSheetEvent.OnStatusClick -> updateCharacter {
@@ -177,21 +187,42 @@ class CharacterSheetViewModel(
 
             CharacterSheetEvent.OnAddQuintessenceClick -> addQuintessence()
 
-            CharacterSheetEvent.OnOpenDiceRollDialog -> setState { copy(isDiceRollDialogOpen = true) }
-            CharacterSheetEvent.OnDismissDiceRollDialog -> setState { copy(isDiceRollDialogOpen = false) }
+            CharacterSheetEvent.OnOpenDiceRollDialog -> setState {
+                copy(
+                    isDiceRollDialogOpen = true,
+                    selectedHelpfulTags = allTags
+                        .filter { it.tagState == TagState.SELECTED }
+                        .toSet(),
+                    selectedWeakeningTags = allTags
+                        .filter { it.tagState == TagState.WEAKENED }
+                        .toSet(),
+                    burningTags = emptySet(),
+                )
+            }
+            CharacterSheetEvent.OnDismissDiceRollDialog -> setState {
+                copy(isDiceRollDialogOpen = false, burningTags = emptySet())
+            }
 
             is CharacterSheetEvent.OnToggleHelpfulTag -> setState {
-                copy(
-                    selectedHelpfulTags = toggleSet(selectedHelpfulTags, intent.tag),
-                    selectedWeakeningTags = selectedWeakeningTags - intent.tag,
-                )
+                if (burningTags.any { it.id == intent.tag.id }) {
+                    this
+                } else {
+                    copy(
+                        selectedHelpfulTags = toggleSet(selectedHelpfulTags, intent.tag),
+                        selectedWeakeningTags = selectedWeakeningTags - intent.tag,
+                    )
+                }
             }
 
             is CharacterSheetEvent.OnToggleWeakeningTag -> setState {
-                copy(
-                    selectedWeakeningTags = toggleSet(selectedWeakeningTags, intent.tag),
-                    selectedHelpfulTags = selectedHelpfulTags - intent.tag,
-                )
+                if (burningTags.any { it.id == intent.tag.id }) {
+                    this
+                } else {
+                    copy(
+                        selectedWeakeningTags = toggleSet(selectedWeakeningTags, intent.tag),
+                        selectedHelpfulTags = selectedHelpfulTags - intent.tag,
+                    )
+                }
             }
 
             is CharacterSheetEvent.OnToggleHelpfulStatus -> setState {
@@ -208,9 +239,7 @@ class CharacterSheetViewModel(
                 )
             }
 
-            is CharacterSheetEvent.OnToggleBurnTag -> setState {
-                copy(burnedTags = toggleSet(burnedTags, intent.tag))
-            }
+            is CharacterSheetEvent.OnToggleBurnTag -> toggleBurnSelection(intent.tag)
 
             is CharacterSheetEvent.OnMightDifferenceChange ->
                 setState { copy(mightDifference = intent.difference) }
@@ -226,7 +255,6 @@ class CharacterSheetViewModel(
 
             CharacterSheetEvent.OnRollDiceClick -> rollDice()
             CharacterSheetEvent.OnDismissRollOutcome -> setState { copy(rollOutcome = null) }
-            is CharacterSheetEvent.OnBurnTag -> burnTag(intent.tag)
 
             is CharacterSheetEvent.OnRollDice -> setState {
                 copy(
@@ -238,6 +266,75 @@ class CharacterSheetViewModel(
                     ),
                 )
             }
+
+            is CharacterSheetEvent.OnEditThemeClick -> openThemeEditor(intent.themeId)
+            CharacterSheetEvent.OnCloseThemeEditor -> setState { copy(editingThemeId = null) }
+            CharacterSheetEvent.OnAddThemeClick -> addTheme()
+            is CharacterSheetEvent.OnRemoveThemeClick -> removeTheme(intent.themeId)
+
+            is CharacterSheetEvent.OnThemeNameChange -> updateTheme(intent.themeId) {
+                it.copy(name = it.name.copy(name = intent.value))
+            }
+            is CharacterSheetEvent.OnThemeGroupChange -> updateTheme(intent.themeId) {
+                it.copy(group = intent.value)
+            }
+            is CharacterSheetEvent.OnThemeDescriptionChange -> updateTheme(intent.themeId) {
+                it.copy(description = intent.value)
+            }
+            is CharacterSheetEvent.OnThemeQuestChange -> updateTheme(intent.themeId) {
+                it.copy(quest = intent.value)
+            }
+            is CharacterSheetEvent.OnThemeMightChange -> updateTheme(intent.themeId) {
+                it.copy(might = intent.might)
+            }
+
+            is CharacterSheetEvent.OnAddThemePowerTagClick ->
+                addThemeTag(intent.themeId, TagCategory.POWER)
+
+            is CharacterSheetEvent.OnThemePowerTagChange -> updateTheme(intent.themeId) {
+                it.copy(powerTags = it.powerTags.rename(intent.tag.id, intent.value))
+            }
+            is CharacterSheetEvent.OnRemoveThemePowerTag ->
+                removeThemeTag(intent.themeId, intent.tag, TagCategory.POWER)
+
+            is CharacterSheetEvent.OnAddThemeWeaknessTagClick ->
+                addThemeTag(intent.themeId, TagCategory.WEAKNESS)
+
+            is CharacterSheetEvent.OnThemeWeaknessTagChange -> updateTheme(intent.themeId) {
+                it.copy(weaknessTags = it.weaknessTags.rename(intent.tag.id, intent.value))
+            }
+            is CharacterSheetEvent.OnRemoveThemeWeaknessTag ->
+                removeThemeTag(intent.themeId, intent.tag, TagCategory.WEAKNESS)
+
+            is CharacterSheetEvent.OnAddThemeImprovementClick ->
+                addThemeImprovement(intent.themeId)
+
+            is CharacterSheetEvent.OnThemeImprovementNameChange -> updateTheme(intent.themeId) {
+                it.copy(
+                    specialImprovements = it.specialImprovements.map { improvement ->
+                        if (improvement.id == intent.improvement.id) {
+                            improvement.copy(name = intent.value)
+                        } else {
+                            improvement
+                        }
+                    },
+                )
+            }
+            is CharacterSheetEvent.OnThemeImprovementDescriptionChange -> updateTheme(intent.themeId) {
+                it.copy(
+                    specialImprovements = it.specialImprovements.map { improvement ->
+                        if (improvement.id == intent.improvement.id) {
+                            improvement.copy(description = intent.value)
+                        } else {
+                            improvement
+                        }
+                    },
+                )
+            }
+            is CharacterSheetEvent.OnRemoveThemeImprovement -> removeThemeImprovement(
+                intent.themeId,
+                intent.improvement,
+            )
         }
     }
 
@@ -249,18 +346,25 @@ class CharacterSheetViewModel(
     }
 
     private fun updateTheme(themeId: Int, reduce: (Theme) -> Theme) {
-        updateCharacter {
-            copy(
-                character = character.copy(
-                    themes = character.themes.map { if (it.id == themeId) reduce(it) else it },
-                    fellowshipTheme = if (character.fellowshipTheme.id == themeId) {
-                        reduce(character.fellowshipTheme)
-                    } else {
-                        character.fellowshipTheme
-                    },
-                ),
-            )
-        }
+        setState(replaceTheme(themeId, reduce))
+        scheduleSave()
+    }
+
+    /** State-only helper shared by text edits and immediate add/remove operations. */
+    private fun replaceTheme(
+        themeId: Int,
+        reduce: (Theme) -> Theme,
+    ): CharacterSheetUiState.() -> CharacterSheetUiState = {
+        copy(
+            character = character.copy(
+                themes = character.themes.map { if (it.id == themeId) reduce(it) else it },
+                fellowshipTheme = if (character.fellowshipTheme.id == themeId) {
+                    reduce(character.fellowshipTheme)
+                } else {
+                    character.fellowshipTheme
+                },
+            ),
+        )
     }
 
     private fun scheduleSave() {
@@ -388,13 +492,216 @@ class CharacterSheetViewModel(
         }
     }
 
-    private fun burnTag(tag: Tag) {
-        saveJob?.cancel()
-        setState { copy(burnedTags = burnedTags + tag) }
-        launch {
-            characterRepository.removeTag(tag)
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not burn the tag")) }
+    // ---------- theme editor ----------
+
+    /**
+     * A fellowship theme may still be an unsaved placeholder. Persist it first so
+     * its children have real ids and can be added/removed immediately afterwards.
+     */
+    private fun openThemeEditor(themeId: Int) {
+        val theme = currentState.allThemes.firstOrNull { it.id == themeId } ?: return
+        if (themeId > 0) {
+            setState { copy(editingThemeId = themeId) }
+            return
         }
+
+        launch {
+            val character = currentState.character
+            val wasFellowship = character.fellowshipTheme.id == themeId
+            val oldName = theme.name.name
+            characterRepository.saveCharacter(character)
+                .onSuccess {
+                    characterRepository.getCharacter(character.id).onSuccess { refreshed ->
+                        if (refreshed == null) return@onSuccess
+                        val persistedId = if (wasFellowship) {
+                            refreshed.fellowshipTheme.id
+                        } else {
+                            refreshed.themes.firstOrNull { it.name.name == oldName }?.id
+                        }
+                        setState {
+                            copy(
+                                character = refreshed,
+                                editingThemeId = persistedId ?: themeId,
+                            )
+                        }
+                    }
+                }
+                .onFailure {
+                    sendEffect(CharacterSheetEffect.ShowMessage("Could not prepare the theme for editing"))
+                }
+        }
+    }
+
+    private fun addTheme() {
+        val characterId = currentState.character.id
+        val name = "New theme"
+        val group = "New group"
+        val quest = "New quest"
+        launch {
+            characterRepository.addTheme(characterId, name, group, quest)
+                .onSuccess { id ->
+                    val theme = Theme(
+                        id = id,
+                        name = Tag(id, name, TagState.UNSELECTED, TagCategory.POWER),
+                        group = group,
+                        might = Might.ORIGIN,
+                        description = "",
+                        quest = quest,
+                        powerTags = emptyList(),
+                        weaknessTags = emptyList(),
+                        milestoneCount = 0,
+                        improveCount = 0,
+                        abandonCount = 0,
+                        specialImprovements = emptyList(),
+                    )
+                    setState {
+                        copy(
+                            character = character.copy(themes = character.themes + theme),
+                            editingThemeId = id,
+                        )
+                    }
+                }
+                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not add the theme")) }
+        }
+    }
+
+    private fun removeTheme(themeId: Int) {
+        val theme = currentState.allThemes.firstOrNull { it.id == themeId } ?: return
+        if (themeId == currentState.character.fellowshipTheme.id) {
+            sendEffect(CharacterSheetEffect.ShowMessage("The fellowship theme cannot be removed"))
+            return
+        }
+
+        saveJob?.cancel()
+        setState {
+            copy(
+                character = character.copy(themes = character.themes.filterNot { it.id == themeId }),
+                editingThemeId = if (editingThemeId == themeId) null else editingThemeId,
+            )
+        }
+        launch {
+            characterRepository.removeTheme(theme)
+                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove the theme")) }
+        }
+    }
+
+    private fun addThemeTag(themeId: Int, category: TagCategory) {
+        val name = "New ${category.name.lowercase()} tag"
+        launch {
+            val result = if (category == TagCategory.POWER) {
+                characterRepository.addPowerTag(themeId, name)
+            } else {
+                characterRepository.addWeaknessTag(themeId, name)
+            }
+            result.onSuccess { id ->
+                val tag = Tag(id, name, TagState.UNSELECTED, category)
+                setState(
+                    replaceTheme(themeId) { theme ->
+                        if (category == TagCategory.POWER) {
+                            theme.copy(powerTags = theme.powerTags + tag)
+                        } else {
+                            theme.copy(weaknessTags = theme.weaknessTags + tag)
+                        }
+                    },
+                )
+            }.onFailure {
+                sendEffect(CharacterSheetEffect.ShowMessage("Could not add the theme tag"))
+            }
+        }
+    }
+
+    private fun removeThemeTag(themeId: Int, tag: Tag, category: TagCategory) {
+        saveJob?.cancel()
+        setState(
+            replaceTheme(themeId) { theme ->
+                if (category == TagCategory.POWER) {
+                    theme.copy(powerTags = theme.powerTags.filterNot { it.id == tag.id })
+                } else {
+                    theme.copy(weaknessTags = theme.weaknessTags.filterNot { it.id == tag.id })
+                }
+            },
+        )
+        launch {
+            characterRepository.removeTagFromTheme(tag)
+                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove the theme tag")) }
+        }
+    }
+
+    private fun addThemeImprovement(themeId: Int) {
+        val name = "New improvement"
+        launch {
+            characterRepository.addSpecialImprovement(themeId, name, "")
+                .onSuccess { id ->
+                    val improvement = SpecialImprovement(id, name, "")
+                    setState(
+                        replaceTheme(themeId) { theme ->
+                            theme.copy(specialImprovements = theme.specialImprovements + improvement)
+                        },
+                    )
+                }
+                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not add the improvement")) }
+        }
+    }
+
+    private fun removeThemeImprovement(themeId: Int, improvement: SpecialImprovement) {
+        saveJob?.cancel()
+        setState(
+            replaceTheme(themeId) { theme ->
+                theme.copy(
+                    specialImprovements = theme.specialImprovements.filterNot { it.id == improvement.id },
+                )
+            },
+        )
+        launch {
+            characterRepository.removeImprovement(improvement.id)
+                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove the improvement")) }
+        }
+    }
+
+    /**
+     * Burning is selected for the current roll and only persisted once the roll is
+     * made. Already burnt tags (BURNING) cannot be burnt a second time.
+     */
+    private fun toggleBurnSelection(tag: Tag) {
+        if (tag.tagCategory != TagCategory.POWER || tag.tagState == TagState.BURNING) return
+
+        setState {
+            val isSelected = burningTags.any { it.id == tag.id }
+            copy(
+                burningTags = if (isSelected) {
+                    burningTags.filterNot { it.id == tag.id }.toSet()
+                } else {
+                    burningTags + tag
+                },
+                selectedHelpfulTags = selectedHelpfulTags.filterNot { it.id == tag.id }.toSet(),
+                selectedWeakeningTags = selectedWeakeningTags.filterNot { it.id == tag.id }.toSet(),
+            )
+        }
+    }
+
+    /** Applies the selected burns after the roll, so they survive a reload. */
+    private fun commitBurningTags(tags: Set<Tag>) {
+        if (tags.isEmpty()) return
+        setState { tags.fold(this) { state, tag -> state.withBurningTag(tag) } }
+        scheduleSave()
+    }
+
+    private fun CharacterSheetUiState.withBurningTag(tag: Tag): CharacterSheetUiState {
+        val theme = allThemes.firstOrNull { candidate ->
+            candidate.name.id == tag.id || candidate.powerTags.any { it.id == tag.id }
+        } ?: return this
+
+        return replaceTheme(theme.id) { current ->
+            if (current.name.id == tag.id) {
+                current.copy(name = current.name.copy(tagState = TagState.BURNING))
+            } else {
+                current.copy(
+                    powerTags = current.powerTags.map {
+                        if (it.id == tag.id) it.copy(tagState = TagState.BURNING) else it
+                    },
+                )
+            }
+        }.invoke(this)
     }
 
     // ---------- dice ----------
@@ -405,12 +712,15 @@ class CharacterSheetViewModel(
             val die1 = Random.nextInt(1, 7)
             val die2 = Random.nextInt(1, 7)
             val modifier = currentState.totalModifier
+            val burns = currentState.burningTags
             setState {
                 copy(
                     rollOutcome = RollOutcome(die1, die2, modifier, die1 + die2 + modifier),
                     isDiceRollDialogOpen = false,
+                    burningTags = emptySet(),
                 )
             }
+            commitBurningTags(burns)
         }
     }
 

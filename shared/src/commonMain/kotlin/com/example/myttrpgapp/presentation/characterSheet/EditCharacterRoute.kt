@@ -36,6 +36,7 @@ import com.example.myttrpgapp.presentation.characterSheet.common.Counter
 import com.example.myttrpgapp.presentation.characterSheet.common.EditStatusComposable
 import com.example.myttrpgapp.presentation.characterSheet.common.EditTagComposable
 import com.example.myttrpgapp.presentation.characterSheet.common.ThemeComposable
+import com.example.myttrpgapp.presentation.characterSheet.common.ThemeEditorDialog
 import com.example.myttrpgapp.presentation.util.toImageBitmap
 import myttrpgapp.shared.generated.resources.Res
 import myttrpgapp.shared.generated.resources.add
@@ -53,7 +54,6 @@ fun EditCharacterRoute(
     uiState: CharacterSheetUiState,
     onEvent: (CharacterSheetEvent) -> Unit,
     onFinishEditingClick: () -> Unit,
-    onEditTheme: (Theme) -> Unit
 ) {
     lateinit var imageBitmap: ImageBitmap
     if (uiState.character.portrait == null) {
@@ -67,7 +67,12 @@ fun EditCharacterRoute(
         imageBitmap = uiState.character.portrait
     }
 
-    Column(modifier = modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 16.dp),
+    ) {
         Row(
             Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically
         ) {
@@ -217,6 +222,9 @@ fun EditCharacterRoute(
             ThemeComposable(
                 theme = uiState.character.fellowshipTheme,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                onThemeNameClick = {
+                    onEvent(CharacterSheetEvent.OnThemeNameClick(uiState.character.fellowshipTheme.id))
+                },
                 onPowerTagClick = {
                     onEvent(
                         CharacterSheetEvent.OnPowerTagClick(
@@ -227,7 +235,7 @@ fun EditCharacterRoute(
                 },
                 onWeaknessTagClick = {
                     onEvent(
-                        CharacterSheetEvent.OnPowerTagClick(
+                        CharacterSheetEvent.OnWeaknessTagClick(
                             it,
                             uiState.character.fellowshipTheme
                         )
@@ -259,7 +267,11 @@ fun EditCharacterRoute(
                 }
             )
             IconButton(
-                onClick = { onEditTheme(uiState.character.fellowshipTheme) },
+                onClick = {
+                    onEvent(
+                        CharacterSheetEvent.OnEditThemeClick(uiState.character.fellowshipTheme.id)
+                    )
+                },
                 shape = RoundedCornerShape(4.dp),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -274,6 +286,24 @@ fun EditCharacterRoute(
         }
 
         // All character themes
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Themes",
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { onEvent(CharacterSheetEvent.OnAddThemeClick) }) {
+                Icon(
+                    painter = painterResource(Res.drawable.add),
+                    contentDescription = "Add theme",
+                )
+            }
+        }
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -285,6 +315,9 @@ fun EditCharacterRoute(
                 ) {
                     ThemeComposable(
                         theme = theme,
+                        onThemeNameClick = {
+                            onEvent(CharacterSheetEvent.OnThemeNameClick(theme.id))
+                        },
                         onPowerTagClick = {
                             onEvent(
                                 CharacterSheetEvent.OnPowerTagClick(
@@ -327,7 +360,7 @@ fun EditCharacterRoute(
                         }
                     )
                     IconButton(
-                        onClick = { onEditTheme(theme) },
+                        onClick = { onEvent(CharacterSheetEvent.OnEditThemeClick(theme.id)) },
                         shape = RoundedCornerShape(4.dp),
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -490,6 +523,14 @@ fun EditCharacterRoute(
             }
         }
     }
+
+    uiState.editingTheme?.let { theme ->
+        ThemeEditorDialog(
+            theme = theme,
+            isFellowship = uiState.isEditingFellowshipTheme,
+            onEvent = onEvent,
+        )
+    }
 }
 
 @Preview(showBackground = true, heightDp = 2000)
@@ -497,7 +538,7 @@ fun EditCharacterRoute(
 fun EditCharacterRoutePreview() {
     TTRPGAppTheme {
         EditCharacterRoute(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+            modifier = Modifier.padding(16.dp),
             uiState = CharacterSheetUiState(
                 character = com.example.myttrpgapp.domain.model.PlayerCharacter(
                     id = 1,
@@ -614,8 +655,7 @@ fun EditCharacterRoutePreview() {
                 )
             ),
             onEvent = {},
-            onFinishEditingClick = {},
-            onEditTheme = {}
+            onFinishEditingClick = {}
         )
     }
 }

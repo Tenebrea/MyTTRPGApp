@@ -11,6 +11,7 @@ import com.example.myttrpgapp.domain.model.Quintessence
 import com.example.myttrpgapp.domain.model.statuses.Status
 import com.example.myttrpgapp.domain.model.tags.Tag
 import com.example.myttrpgapp.domain.model.tags.TagCategory
+import com.example.myttrpgapp.domain.model.tags.TagState
 import com.example.myttrpgapp.domain.model.themes.SpecialImprovement
 import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.domain.repository.CharacterRepository
@@ -179,7 +180,12 @@ class CharacterRepositoryImpl(
         Unit
     }.mapDataError()
 
-    override suspend fun addTheme(characterId: Int, name: String): Result<Int> = runCatching {
+    override suspend fun addTheme(
+        characterId: Int,
+        name: String,
+        group: String,
+        quest: String,
+    ): Result<Int> = runCatching {
         val characterUuid = registry.requireUuid(characterId)
         val newUuid = Ids.uuid()
         registry.registerParent(newUuid, characterUuid)
@@ -190,7 +196,10 @@ class CharacterRepositoryImpl(
                 put("characterId", characterUuid)
                 put("name", name)
                 put("category", "THEME")
+                put("nameTagState", TagState.UNSELECTED.name)
+                put("group", group)
                 put("might", "ORIGIN")
+                put("quest", quest)
                 put("isFellowship", false)
             },
         )
@@ -198,7 +207,16 @@ class CharacterRepositoryImpl(
     }.mapDataError()
 
     override suspend fun updateTheme(theme: Theme): Result<Unit> = runCatching {
-        writeTheme(theme, registry.characterUuidFor(registry.requireUuid(theme.id)) ?: "", false)
+        val owningCharacter = _characters.value.firstOrNull { character ->
+            character.fellowshipTheme.id == theme.id || character.themes.any { it.id == theme.id }
+        }
+        val themeUuid = registry.uuidFor(theme.id)
+        val characterUuid = themeUuid?.let(registry::characterUuidFor)
+            ?: owningCharacter?.id?.let(registry::uuidFor)
+            ?: throw AppException.NotFound("Theme")
+        val isFellowship = owningCharacter?.fellowshipTheme?.id == theme.id
+        writeTheme(theme, characterUuid, isFellowship)
+        if (themeUuid == null) createdRowId(characterUuid)
         Unit
     }.mapDataError()
 
@@ -412,6 +430,7 @@ class CharacterRepositoryImpl(
                     put("characterId", characterUuid)
                     put("name", theme.name.name)
                     put("category", theme.name.tagCategory.name)
+                    put("nameTagState", theme.name.tagState.name)
                     put("group", theme.group.ifBlank { null })
                     put("might", theme.might.name)
                     put("quest", theme.quest.ifBlank { null })
@@ -427,6 +446,7 @@ class CharacterRepositoryImpl(
                 put("id", uuid)
                 put("name", theme.name.name)
                 put("category", theme.name.tagCategory.name)
+                put("nameTagState", theme.name.tagState.name)
                 put("group", theme.group.ifBlank { null })
                 put("might", theme.might.name)
                 put("quest", theme.quest.ifBlank { null })

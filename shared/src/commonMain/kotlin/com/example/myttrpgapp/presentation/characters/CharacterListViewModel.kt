@@ -1,12 +1,15 @@
 package com.example.myttrpgapp.presentation.characters
 
 import com.example.myttrpgapp.data.repository.toAppException
+import com.example.myttrpgapp.domain.model.PlayerCharacter
+import com.example.myttrpgapp.domain.repository.CharacterExportRepository
 import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.presentation.common.CharacterListEffect
 import com.example.myttrpgapp.presentation.common.MviViewModel
 
 class CharacterListViewModel(
     private val characterRepository: CharacterRepository,
+    private val characterExportRepository: CharacterExportRepository,
 ) : MviViewModel<CharacterListUiState, CharacterListEvent, CharacterListEffect>(
     CharacterListUiState(isLoading = true),
 ) {
@@ -32,8 +35,8 @@ class CharacterListViewModel(
         when (intent) {
             CharacterListEvent.CreateCharacter -> sendEffect(CharacterListEffect.NavigateToCreateCharacter)
             is CharacterListEvent.DeleteCharacter -> deleteCharacter(intent.character.id)
-            is CharacterListEvent.ExportCharacterToJson ->
-                sendEffect(CharacterListEffect.ExportCharacter(intent.character))
+            is CharacterListEvent.ExportCharacterToJson -> exportCharacter(intent.character)
+            CharacterListEvent.DismissMessage -> setState { copy(message = null, errorMessage = null) }
         }
     }
 
@@ -44,6 +47,20 @@ class CharacterListViewModel(
                     setState { copy(errorMessage = error.toAppException().userMessage) }
                 }
             refresh()
+        }
+    }
+
+    private fun exportCharacter(character: PlayerCharacter) {
+        launch {
+            characterExportRepository.exportToJson(character)
+                .onSuccess { path ->
+                    if (path != null) {
+                        setState { copy(message = "Exported JSON to $path") }
+                    }
+                }
+                .onFailure { error ->
+                    setState { copy(message = "Export failed: ${error.toAppException().userMessage}") }
+                }
         }
     }
 }

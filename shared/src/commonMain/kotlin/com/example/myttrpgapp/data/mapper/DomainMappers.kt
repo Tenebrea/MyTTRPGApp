@@ -131,7 +131,7 @@ object DomainMappers {
             name = Tag(
                 id = id,
                 name = dto.name,
-                tagState = TagState.UNSELECTED,
+                tagState = tagState(dto.nameTagState),
                 tagCategory = TagCategory.POWER,
             ),
             group = dto.group.orEmpty(),

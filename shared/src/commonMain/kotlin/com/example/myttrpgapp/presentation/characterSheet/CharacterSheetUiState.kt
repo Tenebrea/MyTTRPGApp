@@ -53,17 +53,38 @@ data class CharacterSheetUiState(
     val selectedWeakeningTags: Set<Tag> = emptySet(),
     val selectedHelpfulStatuses: Set<Status> = emptySet(),
     val selectedWeakeningStatuses: Set<Status> = emptySet(),
-    val burnedTags: Set<Tag> = emptySet(),
+    /** Tags selected to burn for the current roll; they become BURNING after rolling. */
+    val burningTags: Set<Tag> = emptySet(),
     val mightDifference: Int = 0,
     val customModifier: Int = 0,
-    val rollOutcome: RollOutcome? = null
+    val rollOutcome: RollOutcome? = null,
+    val editingThemeId: Int? = null,
 ) {
+    val allThemes: List<Theme>
+        get() = (listOf(character.fellowshipTheme) + character.themes).distinctBy { it.id }
+
+    /** Every taggable element on the sheet, including theme names. */
+    val allTags: List<Tag>
+        get() = (allThemes.flatMap { listOf(it.name) + it.powerTags + it.weaknessTags } +
+            character.storyTags + character.backpackTags).distinctBy { it.id }
+
+    val editingTheme: Theme?
+        get() = allThemes.firstOrNull { it.id == editingThemeId }
+
+    val isEditingFellowshipTheme: Boolean
+        get() = editingThemeId == character.fellowshipTheme.id
+
     val totalModifier: Int
         get() {
-            val helpfulTagsMod = selectedHelpfulTags.size
+            val helpfulTagsMod =
+                (selectedHelpfulTags - burningTags).size + burningTags.size * BURNED_TAG_MODIFIER
             val weakeningTagsMod = selectedWeakeningTags.size
             val helpfulStatusMod = selectedHelpfulStatuses.sumOf { it.markedValues.maxOrNull() ?: 1 }
             val weakeningStatusMod = selectedWeakeningStatuses.sumOf { it.markedValues.maxOrNull() ?: 1 }
             return helpfulTagsMod - weakeningTagsMod + helpfulStatusMod - weakeningStatusMod + mightDifference + customModifier
         }
+
+    private companion object {
+        const val BURNED_TAG_MODIFIER = 3
+    }
 }

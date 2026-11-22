@@ -2,6 +2,7 @@ package com.example.myttrpgapp.data.auth
 
 import android.app.Activity
 import android.content.Context
+import android.net.Uri
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -13,6 +14,9 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 object AndroidHost {
     var activity: Activity? = null
     var appContext: Context? = null
+
+    /** Set by MainActivity; launches the system "create document" picker. */
+    var createDocument: ((String, (Uri?) -> Unit) -> Unit)? = null
 }
 
 actual fun createGoogleSignInProvider(): GoogleSignInProvider = AndroidGoogleSignInProvider()

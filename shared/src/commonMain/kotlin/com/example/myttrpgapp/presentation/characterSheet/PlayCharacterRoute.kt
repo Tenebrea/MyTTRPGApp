@@ -273,6 +273,9 @@ fun PlayCharacterRoute(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
+                onThemeNameClick = {
+                    onEvent(CharacterSheetEvent.OnThemeNameClick(uiState.character.fellowshipTheme.id))
+                },
                 onPowerTagClick = {
                     onEvent(
                         CharacterSheetEvent.OnPowerTagClick(
@@ -283,7 +286,7 @@ fun PlayCharacterRoute(
                 },
                 onWeaknessTagClick = {
                     onEvent(
-                        CharacterSheetEvent.OnPowerTagClick(
+                        CharacterSheetEvent.OnWeaknessTagClick(
                             it,
                             uiState.character.fellowshipTheme
                         )
@@ -325,6 +328,9 @@ fun PlayCharacterRoute(
                     ThemeComposable(
                         theme = theme,
                         modifier = Modifier.fillMaxWidth(),
+                        onThemeNameClick = {
+                            onEvent(CharacterSheetEvent.OnThemeNameClick(theme.id))
+                        },
                         onPowerTagClick = {
                             onEvent(
                                 CharacterSheetEvent.OnPowerTagClick(
@@ -428,7 +434,7 @@ fun PlayCharacterRoute(
                                         tag = tag,
                                         onClick = {
                                             onEvent(
-                                                CharacterSheetEvent.OnBackpackTagClick(
+                                                CharacterSheetEvent.OnStoryTagClick(
                                                     tag
                                                 )
                                             )

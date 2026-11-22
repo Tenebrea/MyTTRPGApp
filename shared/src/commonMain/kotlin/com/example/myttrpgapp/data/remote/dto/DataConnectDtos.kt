@@ -46,6 +46,7 @@ data class ThemeDto(
     val legacyId: Int? = null,
     val name: String = "",
     val category: String = "",
+    val nameTagState: String = "UNSELECTED",
     val group: String? = null,
     val might: String = "ORIGIN",
     val quest: String? = null,

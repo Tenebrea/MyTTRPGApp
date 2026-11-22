@@ -5,6 +5,7 @@ import com.example.myttrpgapp.data.auth.GoogleSignInProvider
 import com.example.myttrpgapp.data.auth.RememberedAccountStore
 import com.example.myttrpgapp.data.auth.createGoogleSignInProvider
 import com.example.myttrpgapp.data.auth.createRememberedAccountStore
+import com.example.myttrpgapp.data.export.CharacterExportRepositoryImpl
 import com.example.myttrpgapp.data.firebase.FirebaseClientConfig
 import com.example.myttrpgapp.data.firebase.firebaseClientConfig
 import com.example.myttrpgapp.data.mapper.IdRegistry
@@ -15,6 +16,7 @@ import com.example.myttrpgapp.data.repository.CharacterRepositoryImpl
 import com.example.myttrpgapp.data.repository.UserRepositoryImpl
 import com.example.myttrpgapp.domain.repository.AuthRepository
 import com.example.myttrpgapp.domain.repository.CampaignRepository
+import com.example.myttrpgapp.domain.repository.CharacterExportRepository
 import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.domain.repository.UserRepository
 import com.example.myttrpgapp.presentation.auth.AuthViewModel
@@ -58,6 +60,7 @@ val dataModule = module {
     single<AuthRepository> { FirebaseAuthRepository(get(), get(), get()) }
     single<UserRepository> { UserRepositoryImpl(get(), get(), get()) }
     single<CharacterRepository> { CharacterRepositoryImpl(get(), get(), get()) }
+    single<CharacterExportRepository> { CharacterExportRepositoryImpl(get()) }
     single<CampaignRepository> { CampaignRepositoryImpl(get(), get(), get()) }
 }
 
@@ -65,7 +68,7 @@ val dataModule = module {
 val viewModelModule = module {
     viewModel { AuthViewModel(get(), get()) }
     viewModel { ProfileViewModel(get(), get(), get(), get()) }
-    viewModel { CharacterListViewModel(get()) }
+    viewModel { CharacterListViewModel(get(), get()) }
     viewModel { CharacterCreateViewModel(get()) }
     viewModel { CampaignSearchViewModel(get()) }
     viewModel { CampaignViewModel(get()) }

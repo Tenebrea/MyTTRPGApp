@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -164,7 +166,8 @@ fun CharacterCard(
 
                     DropdownMenu(
                         expanded = isMenuExpanded,
-                        onDismissRequest = { isMenuExpanded = false }
+                        onDismissRequest = { isMenuExpanded = false },
+                        modifier = Modifier.width(200.dp),
                     ) {
                         DropdownMenuItem(
                             onClick = {
@@ -180,9 +183,11 @@ fun CharacterCard(
                             leadingIcon = {
                                 Icon(
                                     painter = painterResource(Res.drawable.export),
-                                    contentDescription = "Export"
+                                    contentDescription = "Export",
+                                    modifier = Modifier.size(18.dp),
                                 )
-                            }
+                            },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         )
                         DropdownMenuItem(
                             onClick = {
@@ -200,9 +205,11 @@ fun CharacterCard(
                                 Icon(
                                     painter = painterResource(Res.drawable.remove),
                                     contentDescription = "Delete",
-                                    tint = MaterialTheme.colorScheme.error
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(18.dp),
                                 )
-                            }
+                            },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         )
                     }
                 }

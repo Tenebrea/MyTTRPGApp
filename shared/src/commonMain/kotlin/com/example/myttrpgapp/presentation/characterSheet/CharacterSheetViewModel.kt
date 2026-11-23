@@ -1,5 +1,7 @@
 package com.example.myttrpgapp.presentation.characterSheet
 
+import com.example.myttrpgapp.data.image.decodeCharacterImage
+import com.example.myttrpgapp.data.image.encodeCharacterImage
 import com.example.myttrpgapp.domain.model.Quintessence
 import com.example.myttrpgapp.domain.model.statuses.Status
 import com.example.myttrpgapp.domain.model.tags.Tag
@@ -116,8 +118,7 @@ class CharacterSheetViewModel(
 
             is CharacterSheetEvent.OnBackpackTagRemove -> removeTag(intent.tag)
 
-            CharacterSheetEvent.OnCharacterPortraitChange ->
-                sendEffect(CharacterSheetEffect.ShowMessage("Portrait upload is not available yet"))
+            CharacterSheetEvent.OnCharacterPortraitChange -> changePortrait()
 
             is CharacterSheetEvent.OnCharacterNameChange -> updateCharacter {
                 copy(character = character.copy(name = intent.name))
@@ -408,6 +409,38 @@ class CharacterSheetViewModel(
                     }
                 }
                 .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not add the tag")) }
+        }
+    }
+
+    /**
+     * Picks an image, normalises it to a JPEG data URL, and schedules a save.
+     * The decoded bitmap is applied immediately so the editor reflects the choice.
+     */
+    private fun changePortrait() {
+        launch {
+            runCatching { pickCharacterPortrait() }
+                .onSuccess { picked ->
+                    if (picked == null) return@onSuccess
+
+                    val dataUrl = runCatching { encodeCharacterImage(picked.bytes) }.getOrNull()
+                    val bitmap = dataUrl?.let { decodeCharacterImage(it) }
+                    if (dataUrl == null || bitmap == null) {
+                        sendEffect(CharacterSheetEffect.ShowMessage("Could not read the selected image"))
+                        return@onSuccess
+                    }
+
+                    updateCharacter {
+                        copy(
+                            character = character.copy(
+                                portrait = bitmap,
+                                portraitDataUrl = dataUrl,
+                            ),
+                        )
+                    }
+                }
+                .onFailure {
+                    sendEffect(CharacterSheetEffect.ShowMessage("Could not open the image picker"))
+                }
         }
     }
 

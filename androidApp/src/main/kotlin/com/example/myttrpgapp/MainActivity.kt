@@ -14,12 +14,21 @@ import com.example.myttrpgapp.data.firebase.initFirebase
 class MainActivity : ComponentActivity() {
 
     private var createDocumentCallback: ((Uri?) -> Unit)? = null
+    private var pickImageCallback: ((Uri?) -> Unit)? = null
 
     private val createDocumentLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
         val callback = createDocumentCallback
         createDocumentCallback = null
+        callback?.invoke(uri)
+    }
+
+    private val pickImageLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent(),
+    ) { uri ->
+        val callback = pickImageCallback
+        pickImageCallback = null
         callback?.invoke(uri)
     }
 
@@ -32,6 +41,10 @@ class MainActivity : ComponentActivity() {
         AndroidHost.createDocument = { suggestedName, onResult ->
             createDocumentCallback = onResult
             createDocumentLauncher.launch(suggestedName)
+        }
+        AndroidHost.pickImage = { onResult ->
+            pickImageCallback = onResult
+            pickImageLauncher.launch("image/*")
         }
 
         if (AndroidFirebaseDebug.USE_EMULATORS) {
@@ -48,7 +61,9 @@ class MainActivity : ComponentActivity() {
         if (AndroidHost.activity === this) {
             AndroidHost.activity = null
             AndroidHost.createDocument = null
+            AndroidHost.pickImage = null
             createDocumentCallback = null
+            pickImageCallback = null
         }
         super.onDestroy()
     }

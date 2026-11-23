@@ -72,6 +72,14 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)
         }
+        jvmTest.dependencies {
+            // ImageBitmap decoding on the JVM is Skia-backed; tests need the native
+            // Skiko runtime that the desktop app normally supplies.
+            implementation(compose.desktop.currentOs)
+            // Gives JVM tests a real Main dispatcher after Dispatchers.resetMain(),
+            // so Firebase's background auth listener does not fail another test.
+            implementation(libs.kotlinx.coroutinesSwing)
+        }
     }
 }
 

@@ -17,5 +17,10 @@ data class PlayerCharacter(
     val fellowshipTheme: Theme,
     val relationships: Map<PlayerCharacter, Tag>,
     val promise: Int,
-    val quintessence: List<Quintessence>
+    val quintessence: List<Quintessence>,
+    /**
+     * The persisted portrait as a `data:` URL. Kept alongside [portrait] so saving
+     * can write the original bytes back without re-encoding a decoded bitmap.
+     */
+    val portraitDataUrl: String? = null,
 )

@@ -1,5 +1,6 @@
 package com.example.myttrpgapp.data.mapper
 
+import com.example.myttrpgapp.data.image.decodeCharacterImage
 import com.example.myttrpgapp.data.remote.dto.CampaignDto
 import com.example.myttrpgapp.data.remote.dto.CharacterDto
 import com.example.myttrpgapp.data.remote.dto.QuintessenceDto
@@ -57,9 +58,7 @@ object DomainMappers {
 
         return PlayerCharacter(
             id = id,
-            // portraitUrl is a string; decoding it into ImageBitmap would require a
-            // platform image loader, so the UI keeps showing its placeholder.
-            portrait = null,
+            portrait = decodeCharacterImage(dto.portraitUrl),
             name = dto.name,
             description = dto.description.orEmpty(),
             status = dto.statuses_on_character.map { status(it, registry) },
@@ -72,7 +71,7 @@ object DomainMappers {
                 val targetId = registry.register(target.id, target.legacyId)
                 val targetCharacter = PlayerCharacter(
                     id = targetId,
-                    portrait = null,
+                    portrait = decodeCharacterImage(target.portraitUrl),
                     name = target.name,
                     description = target.description.orEmpty(),
                     status = emptyList(),
@@ -83,6 +82,7 @@ object DomainMappers {
                     relationships = emptyMap(),
                     promise = 0,
                     quintessence = emptyList(),
+                    portraitDataUrl = target.portraitUrl?.takeIf { it.isNotBlank() },
                 )
                 targetCharacter to Tag(
                     id = targetId,
@@ -93,6 +93,7 @@ object DomainMappers {
             }.toMap(),
             promise = dto.promise,
             quintessence = dto.quintessences_on_character.map { quintessence(it, registry) },
+            portraitDataUrl = dto.portraitUrl?.takeIf { it.isNotBlank() },
         )
     }
 

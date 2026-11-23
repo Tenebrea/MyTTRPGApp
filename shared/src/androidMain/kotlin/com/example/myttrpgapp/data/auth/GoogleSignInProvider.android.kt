@@ -17,6 +17,9 @@ object AndroidHost {
 
     /** Set by MainActivity; launches the system "create document" picker. */
     var createDocument: ((String, (Uri?) -> Unit) -> Unit)? = null
+
+    /** Set by MainActivity; launches the system image picker. */
+    var pickImage: (((Uri?) -> Unit) -> Unit)? = null
 }
 
 actual fun createGoogleSignInProvider(): GoogleSignInProvider = AndroidGoogleSignInProvider()

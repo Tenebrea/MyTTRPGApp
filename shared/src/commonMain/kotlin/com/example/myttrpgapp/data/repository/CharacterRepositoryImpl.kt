@@ -83,6 +83,7 @@ class CharacterRepositoryImpl(
                 put("name", character.name)
                 put("description", character.description.ifBlank { null })
                 put("promise", character.promise)
+                put("portraitUrl", character.portraitDataUrl)
             },
         )
 

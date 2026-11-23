@@ -32,15 +32,15 @@ class DataConnectClient(
     private val http: HttpClient,
     private val config: FirebaseClientConfig,
     private val tokenProvider: suspend () -> String?,
-) {
-    suspend fun executeQuery(
+) : DataConnectGateway {
+    override suspend fun executeQuery(
         operationName: String,
-        variables: JsonObject = JsonObject(emptyMap()),
+        variables: JsonObject,
     ): JsonObject = execute("executeQuery", operationName, variables)
 
-    suspend fun executeMutation(
+    override suspend fun executeMutation(
         operationName: String,
-        variables: JsonObject = JsonObject(emptyMap()),
+        variables: JsonObject,
     ): JsonObject = execute("executeMutation", operationName, variables)
 
     private suspend fun execute(

@@ -4,9 +4,6 @@ import kotlinx.serialization.Serializable
 
 /** Hand-written response models: Data Connect has no generated SDK for JVM/Desktop. */
 @Serializable
-data class ProfileResponse(val user: UserDto? = null)
-
-@Serializable
 data class UserDto(
     val id: String = "",
     val legacyId: Int? = null,

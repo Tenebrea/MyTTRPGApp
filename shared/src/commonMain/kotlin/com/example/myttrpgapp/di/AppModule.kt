@@ -10,6 +10,7 @@ import com.example.myttrpgapp.data.firebase.FirebaseClientConfig
 import com.example.myttrpgapp.data.firebase.firebaseClientConfig
 import com.example.myttrpgapp.data.mapper.IdRegistry
 import com.example.myttrpgapp.data.remote.DataConnectClient
+import com.example.myttrpgapp.data.remote.DataConnectGateway
 import com.example.myttrpgapp.data.remote.createHttpClient
 import com.example.myttrpgapp.data.repository.CampaignRepositoryImpl
 import com.example.myttrpgapp.data.repository.CharacterRepositoryImpl
@@ -57,8 +58,10 @@ val dataModule = module {
         )
     }
 
+    single<DataConnectGateway> { get<DataConnectClient>() }
+
     single<AuthRepository> { FirebaseAuthRepository(get(), get(), get()) }
-    single<UserRepository> { UserRepositoryImpl(get(), get(), get()) }
+    single<UserRepository> { UserRepositoryImpl(get(), get(), get(), get()) }
     single<CharacterRepository> { CharacterRepositoryImpl(get(), get(), get()) }
     single<CharacterExportRepository> { CharacterExportRepositoryImpl(get()) }
     single<CampaignRepository> { CampaignRepositoryImpl(get(), get(), get()) }

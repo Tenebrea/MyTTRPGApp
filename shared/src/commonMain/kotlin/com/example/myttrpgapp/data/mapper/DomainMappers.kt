@@ -1,5 +1,6 @@
 package com.example.myttrpgapp.data.mapper
 
+import com.example.myttrpgapp.data.auth.UsernameRules
 import com.example.myttrpgapp.data.image.decodeCharacterImage
 import com.example.myttrpgapp.data.remote.dto.CampaignDto
 import com.example.myttrpgapp.data.remote.dto.CharacterDto
@@ -28,7 +29,8 @@ object DomainMappers {
     fun user(dto: UserDto, registry: IdRegistry): User = User(
         id = registry.register(dto.id, dto.legacyId),
         name = dto.name.ifBlank { dto.username },
-        email = dto.email,
+        // Synthetic login aliases are an implementation detail; never show them.
+        email = dto.email.takeUnless { UsernameRules.isAlias(it) }.orEmpty(),
         password = "", // never stored in Data Connect
         description = dto.description.orEmpty(),
         campaigns = emptyList(),

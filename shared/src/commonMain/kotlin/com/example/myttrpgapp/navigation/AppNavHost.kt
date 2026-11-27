@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -103,16 +104,36 @@ fun AppNavHost(
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
-                    topLevelDestinations.forEach { (tab, destination) ->
+                    topLevelDestinations.forEach { (tab, rootRoute) ->
                         NavigationBarItem(
                             selected = tab == selectedTab,
                             onClick = {
-                                navController.navigate(destination) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                                when {
+                                    // Switching tabs always opens the tab root and drops the
+                                    // previous stack, so a deeper screen (character sheet) is
+                                    // never resurrected by a later visit.
+                                    tab != selectedTab -> navController.navigate(rootRoute) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            inclusive = false
+                                        }
+                                        launchSingleTop = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
+
+                                    // Already on the tab root: nothing to do, keep its state.
+                                    destination?.isTabRoot(rootRoute) == true -> Unit
+
+                                    // A deeper screen of this tab is open (e.g. the character
+                                    // sheet): pop back to the tab root without saving it.
+                                    navController.popBackStack(rootRoute, inclusive = false) -> Unit
+
+                                    // The tab root is not in the back stack at all, which
+                                    // happens when the sheet was opened from Profile.
+                                    else -> navController.navigate(rootRoute) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            inclusive = false
+                                        }
+                                        launchSingleTop = true
+                                    }
                                 }
                             },
                             icon = {
@@ -260,15 +281,25 @@ fun AppNavHost(
                         uiState = state,
                         onEvent = viewModel::onEvent,
                         onFinishEditingClick = { editing = false },
+                        modifier = Modifier.padding(horizontal = 12.dp)
                     )
                 } else {
                     PlayCharacterRoute(
                         uiState = state,
                         onEvent = viewModel::onEvent,
                         onEditCLick = { editing = true },
+                        modifier = Modifier.padding(horizontal = 12.dp)
                     )
                 }
             }
         }
     }
+}
+
+/** True when [this] is the root screen of the tab identified by [route]. */
+private fun NavDestination?.isTabRoot(route: Any): Boolean = when (route) {
+    is CampaignSearchScreen -> this?.hasRoute<CampaignSearchScreen>() == true
+    is CharacterListScreen -> this?.hasRoute<CharacterListScreen>() == true
+    is ProfileScreen -> this?.hasRoute<ProfileScreen>() == true
+    else -> false
 }

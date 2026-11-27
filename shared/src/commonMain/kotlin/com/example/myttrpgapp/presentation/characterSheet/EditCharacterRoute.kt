@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import com.example.myttrpgapp.presentation.characterSheet.common.EditStatusCompo
 import com.example.myttrpgapp.presentation.characterSheet.common.EditTagComposable
 import com.example.myttrpgapp.presentation.characterSheet.common.ThemeComposable
 import com.example.myttrpgapp.presentation.characterSheet.common.ThemeEditorDialog
+import com.example.myttrpgapp.presentation.characterSheet.common.themeColumns
 import com.example.myttrpgapp.presentation.util.toImageBitmap
 import myttrpgapp.shared.generated.resources.Res
 import myttrpgapp.shared.generated.resources.add
@@ -304,108 +306,186 @@ fun EditCharacterRoute(
                 )
             }
         }
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            uiState.character.themes.forEach { theme ->
-                Box(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    ThemeComposable(
-                        theme = theme,
-                        onThemeNameClick = {
-                            onEvent(CharacterSheetEvent.OnThemeNameClick(theme.id))
-                        },
-                        onPowerTagClick = {
-                            onEvent(
-                                CharacterSheetEvent.OnPowerTagClick(
-                                    it,
-                                    theme
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val columns = themeColumns(maxWidth = maxWidth, maxColumns = 4)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                maxItemsInEachRow = columns,
+            ) {
+                uiState.character.themes.forEach { theme ->
+                    Box(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        ThemeComposable(
+                            theme = theme,
+                            onThemeNameClick = {
+                                onEvent(CharacterSheetEvent.OnThemeNameClick(theme.id))
+                            },
+                            onPowerTagClick = {
+                                onEvent(
+                                    CharacterSheetEvent.OnPowerTagClick(
+                                        it,
+                                        theme
+                                    )
                                 )
-                            )
-                        },
-                        onWeaknessTagClick = {
-                            onEvent(
-                                CharacterSheetEvent.OnWeaknessTagClick(
-                                    it,
-                                    theme
+                            },
+                            onWeaknessTagClick = {
+                                onEvent(
+                                    CharacterSheetEvent.OnWeaknessTagClick(
+                                        it,
+                                        theme
+                                    )
                                 )
-                            )
-                        },
-                        onImproveClick = {
-                            onEvent(
-                                CharacterSheetEvent.OnImproveClick(
-                                    it,
-                                    theme
+                            },
+                            onImproveClick = {
+                                onEvent(
+                                    CharacterSheetEvent.OnImproveClick(
+                                        it,
+                                        theme
+                                    )
                                 )
-                            )
-                        },
-                        onMilestoneClick = {
-                            onEvent(
-                                CharacterSheetEvent.OnMilestoneClick(
-                                    it,
-                                    theme
+                            },
+                            onMilestoneClick = {
+                                onEvent(
+                                    CharacterSheetEvent.OnMilestoneClick(
+                                        it,
+                                        theme
+                                    )
                                 )
-                            )
-                        },
-                        onAbandonClick = {
-                            onEvent(
-                                CharacterSheetEvent.OnAbandonClick(
-                                    it,
-                                    theme
+                            },
+                            onAbandonClick = {
+                                onEvent(
+                                    CharacterSheetEvent.OnAbandonClick(
+                                        it,
+                                        theme
+                                    )
                                 )
+                            }
+                        )
+                        IconButton(
+                            onClick = { onEvent(CharacterSheetEvent.OnEditThemeClick(theme.id)) },
+                            shape = RoundedCornerShape(4.dp),
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(16.dp)
+                                .size(48.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.edit),
+                                contentDescription = "Edit ${theme.name} theme"
                             )
                         }
+                    }
+                }
+            }
+        }
+
+        // Backpack theme
+        OutlinedCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Row{
+                    Text(
+                        text = "Backpack",
+                        style = MaterialTheme.typography.displaySmall,
                     )
                     IconButton(
-                        onClick = { onEvent(CharacterSheetEvent.OnEditThemeClick(theme.id)) },
-                        shape = RoundedCornerShape(4.dp),
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(16.dp)
-                            .size(48.dp)
+                        onClick = { onEvent(CharacterSheetEvent.OnAddBackpackTagClick) }
                     ) {
                         Icon(
-                            painter = painterResource(Res.drawable.edit),
-                            contentDescription = "Edit ${theme.name} theme"
+                            painter = painterResource(Res.drawable.add),
+                            contentDescription = "Add backpack tag"
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    uiState.character.backpackTags.forEach { tag ->
+                        EditTagComposable(
+                            modifier = Modifier.fillMaxWidth(),
+                            tag = tag,
+                            onValueChanged = {
+                                onEvent(
+                                    CharacterSheetEvent.OnBackpackTagChange(
+                                        tag,
+                                        it
+                                    )
+                                )
+                            },
+                            onRemoveTag = {
+                                onEvent(
+                                    CharacterSheetEvent.OnBackpackTagRemove(
+                                        tag
+                                    )
+                                )
+                            }
                         )
                     }
                 }
             }
-            // Backpack theme
-            OutlinedCard(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(8.dp)
+        }
+
+        //Story tags and statuses
+        OutlinedCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Row{
-                        Text(
-                            text = "Backpack",
-                            style = MaterialTheme.typography.displaySmall,
-                        )
-                        IconButton(
-                            onClick = { onEvent(CharacterSheetEvent.OnAddBackpackTagClick) }
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.add),
-                                contentDescription = "Add backpack tag"
-                            )
-                        }
-                    }
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
+                Row{
+                    Text(
+                        text = "Story tags and statuses",
+                        style = MaterialTheme.typography.displaySmall,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = { onEvent(CharacterSheetEvent.OnAddStoryTagClick) },
+                        shape = RoundedCornerShape(4.dp)
                     ) {
-                        uiState.character.backpackTags.forEach { tag ->
+                        Icon(
+                            painter = painterResource(Res.drawable.tag),
+                            contentDescription = "Add story tag"
+                        )
+                    }
+                    IconButton(
+                        onClick = { onEvent(CharacterSheetEvent.OnAddStatusClick) }
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.status),
+                            contentDescription = "Add status"
+                        )
+                    }
+                }
+
+                if (uiState.character.storyTags.isEmpty() && uiState.character.status.isEmpty()) {
+                    Text(
+                        text = "No story tags and statuses yet",
+                        modifier = Modifier.padding(8.dp)
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        uiState.character.storyTags.forEach { tag ->
                             EditTagComposable(
-                                modifier = Modifier.fillMaxWidth(),
                                 tag = tag,
+                                modifier = Modifier.fillMaxWidth(),
                                 onValueChanged = {
                                     onEvent(
-                                        CharacterSheetEvent.OnBackpackTagChange(
+                                        CharacterSheetEvent.OnStoryTagChanged(
                                             tag,
                                             it
                                         )
@@ -413,110 +493,41 @@ fun EditCharacterRoute(
                                 },
                                 onRemoveTag = {
                                     onEvent(
-                                        CharacterSheetEvent.OnBackpackTagRemove(
+                                        CharacterSheetEvent.OnStoryTagRemove(
                                             tag
                                         )
                                     )
                                 }
                             )
                         }
-                    }
-                }
-            }
-
-            //Story tags and statuses
-            OutlinedCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Row{
-                        Text(
-                            text = "Story tags and statuses",
-                            style = MaterialTheme.typography.displaySmall,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            onClick = { onEvent(CharacterSheetEvent.OnAddStoryTagClick) },
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.tag),
-                                contentDescription = "Add story tag"
+                        uiState.character.status.forEach { status ->
+                            EditStatusComposable(
+                                status = status,
+                                modifier = Modifier.fillMaxWidth(),
+                                onValueChanged = {
+                                    onEvent(
+                                        CharacterSheetEvent.OnStatusChanged(
+                                            status,
+                                            it
+                                        )
+                                    )
+                                },
+                                onRemove = {
+                                    onEvent(
+                                        CharacterSheetEvent.OnStatusRemove(
+                                            status
+                                        )
+                                    )
+                                },
+                                onLevelClick = {
+                                    onEvent(
+                                        CharacterSheetEvent.OnStatusLevelClick(
+                                            status,
+                                            it
+                                        )
+                                    )
+                                }
                             )
-                        }
-                        IconButton(
-                            onClick = { onEvent(CharacterSheetEvent.OnAddStatusClick) }
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.status),
-                                contentDescription = "Add status"
-                            )
-                        }
-                    }
-
-                    if (uiState.character.storyTags.isEmpty() && uiState.character.status.isEmpty()) {
-                        Text(
-                            text = "No story tags and statuses yet",
-                            modifier = Modifier.padding(8.dp)
-                        )
-                    } else {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            uiState.character.storyTags.forEach { tag ->
-                                EditTagComposable(
-                                    tag = tag,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    onValueChanged = {
-                                        onEvent(
-                                            CharacterSheetEvent.OnStoryTagChanged(
-                                                tag,
-                                                it
-                                            )
-                                        )
-                                    },
-                                    onRemoveTag = {
-                                        onEvent(
-                                            CharacterSheetEvent.OnStoryTagRemove(
-                                                tag
-                                            )
-                                        )
-                                    }
-                                )
-                            }
-                            uiState.character.status.forEach { status ->
-                                EditStatusComposable(
-                                    status = status,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    onValueChanged = {
-                                        onEvent(
-                                            CharacterSheetEvent.OnStatusChanged(
-                                                status,
-                                                it
-                                            )
-                                        )
-                                    },
-                                    onRemove = {
-                                        onEvent(
-                                            CharacterSheetEvent.OnStatusRemove(
-                                                status
-                                            )
-                                        )
-                                    },
-                                    onLevelClick = {
-                                        onEvent(
-                                            CharacterSheetEvent.OnStatusLevelClick(
-                                                status,
-                                                it
-                                            )
-                                        )
-                                    }
-                                )
-                            }
                         }
                     }
                 }

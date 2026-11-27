@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +40,7 @@ import com.example.myttrpgapp.presentation.characterSheet.common.EditTagComposab
 import com.example.myttrpgapp.presentation.characterSheet.common.ThemeComposable
 import com.example.myttrpgapp.presentation.characterSheet.common.ThemeEditorDialog
 import com.example.myttrpgapp.presentation.characterSheet.common.themeColumns
+import com.example.myttrpgapp.presentation.characterSheet.common.themeItemWidth
 import com.example.myttrpgapp.presentation.util.toImageBitmap
 import myttrpgapp.shared.generated.resources.Res
 import myttrpgapp.shared.generated.resources.add
@@ -308,6 +310,12 @@ fun EditCharacterRoute(
         }
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val columns = themeColumns(maxWidth = maxWidth, maxColumns = 4)
+            val itemWidth = themeItemWidth(
+                maxWidth = maxWidth,
+                columns = columns,
+                spacing = 8.dp,
+                maxItemWidth = 480.dp,
+            )
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -316,7 +324,7 @@ fun EditCharacterRoute(
             ) {
                 uiState.character.themes.forEach { theme ->
                     Box(
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.width(itemWidth)
                     ) {
                         ThemeComposable(
                             theme = theme,

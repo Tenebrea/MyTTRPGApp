@@ -17,3 +17,21 @@ internal fun themeColumns(
     if (maxWidth <= 0.dp) return 1
     return (maxWidth / minItemWidth).toInt().coerceIn(1, maxColumns)
 }
+
+/**
+ * Width of a single theme card inside a row of [columns] cards.
+ *
+ * The width is shared evenly, but never grows past [maxItemWidth]. That keeps a
+ * lone card in a row (for example the last odd theme) at its normal size instead
+ * of stretching across the whole window.
+ */
+internal fun themeItemWidth(
+    maxWidth: Dp,
+    columns: Int,
+    spacing: Dp,
+    maxItemWidth: Dp,
+): Dp {
+    if (columns <= 0) return maxItemWidth
+    val available = (maxWidth - spacing * (columns - 1)).coerceAtLeast(0.dp)
+    return (available / columns).coerceAtMost(maxItemWidth)
+}

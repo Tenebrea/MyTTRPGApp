@@ -33,4 +33,21 @@ class ThemeGridTest {
         assertEquals(1, themeColumns(maxWidth = 0.dp, maxColumns = 4))
         assertEquals(1, themeColumns(maxWidth = (-100).dp, maxColumns = 4))
     }
+
+    @Test
+    fun themeCardsShareTheRowWidth() {
+        assertEquals(416.dp, themeItemWidth(840.dp, columns = 2, spacing = 8.dp, maxItemWidth = 640.dp))
+        assertEquals(274.dp, themeItemWidth(1120.dp, columns = 4, spacing = 8.dp, maxItemWidth = 480.dp))
+    }
+
+    @Test
+    fun loneThemeCardDoesNotStretchPastMaxWidth() {
+        assertEquals(640.dp, themeItemWidth(1600.dp, columns = 2, spacing = 8.dp, maxItemWidth = 640.dp))
+        assertEquals(480.dp, themeItemWidth(2000.dp, columns = 4, spacing = 8.dp, maxItemWidth = 480.dp))
+    }
+
+    @Test
+    fun narrowWindowUsesAvailableWidth() {
+        assertEquals(360.dp, themeItemWidth(360.dp, columns = 1, spacing = 8.dp, maxItemWidth = 640.dp))
+    }
 }

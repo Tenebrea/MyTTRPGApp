@@ -62,6 +62,7 @@ import com.example.myttrpgapp.presentation.characterSheet.common.StatusComposabl
 import com.example.myttrpgapp.presentation.characterSheet.common.TagComposable
 import com.example.myttrpgapp.presentation.characterSheet.common.ThemeComposable
 import com.example.myttrpgapp.presentation.characterSheet.common.themeColumns
+import com.example.myttrpgapp.presentation.characterSheet.common.themeItemWidth
 import myttrpgapp.shared.generated.resources.Res
 import myttrpgapp.shared.generated.resources.consequences
 import myttrpgapp.shared.generated.resources.edit
@@ -328,6 +329,12 @@ fun PlayCharacterRoute(
                     maxColumns = 2,
                     minItemWidth = 420.dp,
                 )
+                val itemWidth = themeItemWidth(
+                    maxWidth = maxWidth,
+                    columns = columns,
+                    spacing = 8.dp,
+                    maxItemWidth = 640.dp,
+                )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -337,7 +344,7 @@ fun PlayCharacterRoute(
                     uiState.character.themes.forEach { theme ->
                         ThemeComposable(
                             theme = theme,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.width(itemWidth),
                             onThemeNameClick = {
                                 onEvent(CharacterSheetEvent.OnThemeNameClick(theme.id))
                             },

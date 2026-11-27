@@ -149,6 +149,7 @@ fun PlayCharacterRoute(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .padding(bottom = 16.dp)
             ) {
                 // Header Row
                 Row(

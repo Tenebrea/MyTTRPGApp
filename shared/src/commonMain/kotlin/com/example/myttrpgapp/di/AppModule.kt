@@ -63,7 +63,7 @@ val dataModule = module {
     single<AuthRepository> { FirebaseAuthRepository(get(), get(), get()) }
     single<UserRepository> { UserRepositoryImpl(get(), get(), get(), get()) }
     single<CharacterRepository> { CharacterRepositoryImpl(get(), get(), get()) }
-    single<CharacterExportRepository> { CharacterExportRepositoryImpl(get()) }
+    single<CharacterExportRepository> { CharacterExportRepositoryImpl() }
     single<CampaignRepository> { CampaignRepositoryImpl(get(), get(), get()) }
 }
 

@@ -2,6 +2,7 @@ package com.example.myttrpgapp.presentation.characters
 
 import com.example.myttrpgapp.data.repository.toAppException
 import com.example.myttrpgapp.domain.model.PlayerCharacter
+import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.domain.repository.CharacterExportRepository
 import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.presentation.common.CharacterListEffect
@@ -36,6 +37,8 @@ class CharacterListViewModel(
             CharacterListEvent.CreateCharacter -> sendEffect(CharacterListEffect.NavigateToCreateCharacter)
             is CharacterListEvent.DeleteCharacter -> deleteCharacter(intent.character.id)
             is CharacterListEvent.ExportCharacterToJson -> exportCharacter(intent.character)
+            is CharacterListEvent.ExportFellowshipThemeToJson ->
+                exportFellowshipTheme(intent.character.fellowshipTheme)
             CharacterListEvent.DismissMessage -> setState { copy(message = null, errorMessage = null) }
         }
     }
@@ -55,7 +58,21 @@ class CharacterListViewModel(
             characterExportRepository.exportToJson(character)
                 .onSuccess { path ->
                     if (path != null) {
-                        setState { copy(message = "Exported JSON to $path") }
+                        setState { copy(message = "Exported character JSON to $path") }
+                    }
+                }
+                .onFailure { error ->
+                    setState { copy(message = "Export failed: ${error.toAppException().userMessage}") }
+                }
+        }
+    }
+
+    private fun exportFellowshipTheme(theme: Theme) {
+        launch {
+            characterExportRepository.exportFellowshipToJson(theme)
+                .onSuccess { path ->
+                    if (path != null) {
+                        setState { copy(message = "Exported fellowship themecard JSON to $path") }
                     }
                 }
                 .onFailure { error ->

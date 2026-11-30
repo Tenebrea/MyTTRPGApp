@@ -63,7 +63,8 @@ fun CharacterCard(
     character: PlayerCharacter,
     onClick: () -> Unit,
     onDelete: () -> Unit,
-    onExport: () -> Unit
+    onExport: () -> Unit,
+    onExportFellowship: () -> Unit = {},
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
 
@@ -167,7 +168,7 @@ fun CharacterCard(
                     DropdownMenu(
                         expanded = isMenuExpanded,
                         onDismissRequest = { isMenuExpanded = false },
-                        modifier = Modifier.width(200.dp),
+                        modifier = Modifier.width(240.dp),
                     ) {
                         DropdownMenuItem(
                             onClick = {
@@ -184,6 +185,27 @@ fun CharacterCard(
                                 Icon(
                                     painter = painterResource(Res.drawable.export),
                                     contentDescription = "Export",
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                        DropdownMenuItem(
+                            enabled = character.fellowshipTheme.name.name.isNotBlank(),
+                            onClick = {
+                                isMenuExpanded = false
+                                onExportFellowship()
+                            },
+                            text = {
+                                Text(
+                                    text = "Export Fellowship Themecard",
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(Res.drawable.export),
+                                    contentDescription = "Export fellowship",
                                     modifier = Modifier.size(18.dp),
                                 )
                             },

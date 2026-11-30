@@ -8,7 +8,7 @@ expect suspend fun writeCharacterExport(fileName: String, contents: String): Res
 
 internal fun sanitizeExportFileName(value: String): String =
     value.trim()
-        .replace(Regex("[^A-Za-z0-9._-]+"), "_")
+        .replace(Regex("[^\\p{L}\\p{N}._-]+"), "_")
         .trim('_')
         .take(60)
         .ifBlank { "character" }

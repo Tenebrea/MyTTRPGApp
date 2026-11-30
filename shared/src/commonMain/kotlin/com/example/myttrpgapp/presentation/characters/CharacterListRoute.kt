@@ -233,7 +233,10 @@ fun CharacterListRoute(
                                 character = character,
                                 onClick = { onCardClick(character) },
                                 onDelete = { onEvent(CharacterListEvent.DeleteCharacter(character)) },
-                                onExport = { onEvent(CharacterListEvent.ExportCharacterToJson(character)) }
+                                onExport = { onEvent(CharacterListEvent.ExportCharacterToJson(character)) },
+                                onExportFellowship = {
+                                    onEvent(CharacterListEvent.ExportFellowshipThemeToJson(character))
+                                }
                             )
                         }
                     }

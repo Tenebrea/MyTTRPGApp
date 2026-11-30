@@ -1,9 +1,13 @@
 package com.example.myttrpgapp.domain.repository
 
 import com.example.myttrpgapp.domain.model.PlayerCharacter
+import com.example.myttrpgapp.domain.model.themes.Theme
 
-/** Serializes a character and writes it to a user-visible JSON file. */
+/** Serializes sheet data into Foundry VTT Actor JSON and writes it to a user-visible file. */
 interface CharacterExportRepository {
-    /** Returns the chosen destination, or null when the user cancelled. */
+    /** Exports the character as a `litm-character` Actor. */
     suspend fun exportToJson(character: PlayerCharacter): Result<String?>
+
+    /** Exports the fellowship themecard as a separate `litm-fellowship-themecard` Actor. */
+    suspend fun exportFellowshipToJson(theme: Theme): Result<String?>
 }

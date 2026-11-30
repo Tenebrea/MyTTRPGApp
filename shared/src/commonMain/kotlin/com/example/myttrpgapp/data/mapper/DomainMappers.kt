@@ -64,7 +64,7 @@ object DomainMappers {
             name = dto.name,
             description = dto.description.orEmpty(),
             status = dto.statuses_on_character.map { status(it, registry) },
-            themes = themes,
+            themes = themes.filter { it != fellowship },
             storyTags = dto.tags_on_character.map { tag(it, registry, TagCategory.STORY) },
             backpackTags = dto.backpackTags_on_character.map { tag(it, registry, TagCategory.BACKPACK) },
             fellowshipTheme = fellowship,

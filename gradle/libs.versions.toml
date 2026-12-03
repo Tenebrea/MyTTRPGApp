@@ -21,6 +21,8 @@ kotlinxSerialization = "1.13.0"
 androidx-credentials = "1.6.0"
 googleid = "1.2.1"
 koin = "4.2.2"
+androidx-sqlite = "2.6.2"
+androidx-work = "2.12.0"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -73,6 +75,13 @@ koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
 #test
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 androidx-lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
+
+#local persistence
+androidx-sqlite = { module = "androidx.sqlite:sqlite", version.ref = "androidx-sqlite" }
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "androidx-sqlite" }
+
+#android background sync
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
 
 
 [plugins]

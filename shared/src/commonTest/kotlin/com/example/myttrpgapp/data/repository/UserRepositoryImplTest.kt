@@ -1,7 +1,14 @@
 package com.example.myttrpgapp.data.repository
 
+import com.example.myttrpgapp.data.local.EntityTypes
+import com.example.myttrpgapp.data.local.LocalDatabase
+import com.example.myttrpgapp.data.local.LocalStore
+import com.example.myttrpgapp.data.local.OutboxKinds
 import com.example.myttrpgapp.data.mapper.IdRegistry
 import com.example.myttrpgapp.data.remote.DataConnectGateway
+import com.example.myttrpgapp.data.sync.LocalChangeNotifier
+import com.example.myttrpgapp.data.sync.SyncClock
+import com.example.myttrpgapp.data.sync.SyncRequester
 import com.example.myttrpgapp.domain.error.AppException
 import com.example.myttrpgapp.domain.model.AuthUser
 import com.example.myttrpgapp.domain.repository.AuthRepository
@@ -9,16 +16,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -31,99 +32,71 @@ class UserRepositoryImplTest {
     }
 
     @Test
-    fun `refresh recreates a missing profile from the auth identity`() = runTest {
+    fun `refresh creates a local placeholder profile from the auth identity`() = runTest {
         val auth = FakeAuthRepository(AuthUser(uid = "uid", username = "alice", email = ""))
-        val gateway = FakeDataConnectGateway(
-            profile = null,
-            profileAfterUpsert = userJson(
-                username = "alice",
-                name = "alice",
-                email = "alice@myttrpgapp.invalid",
-                description = null,
-                avatarId = 1,
-            ),
-        )
-        val repository = UserRepositoryImpl(gateway, json, IdRegistry(), auth)
+        val gateway = FakeDataConnectGateway()
+        val requester = FakeSyncRequester()
+        val store = newStore()
+        val repository = repository(gateway, store, auth, requester)
 
         val result = repository.refresh()
 
         assertTrue(result.isSuccess)
-        assertEquals("alice", repository.profile.value?.name)
+        val user = assertNotNull(result.getOrNull())
+        assertEquals("alice", user.name)
+        assertEquals("alice", user.username)
+        // The synthetic alias is hidden from the UI.
+        assertEquals("", user.email)
 
-        val upsert = gateway.mutations.single { it.operationName == "UpsertMyProfile" }
-        assertEquals("alice", upsert.variables["username"]?.jsonPrimitive?.contentOrNull)
-        assertEquals(
-            "alice@myttrpgapp.invalid",
-            upsert.variables["email"]?.jsonPrimitive?.contentOrNull,
-        )
-        assertEquals(1, upsert.variables["avatarId"]?.jsonPrimitive?.int)
-        assertEquals(2, gateway.queries.count { it.operationName == "GetMyProfile" })
+        val row = assertNotNull(store.profile("uid"))
+        assertEquals("alice", row.username)
+        // Placeholder: the sync pull decides whether to push or accept remote.
+        assertEquals(0L, row.changedAt)
+        assertTrue(gateway.queries.isEmpty())
+        assertTrue(gateway.mutations.isEmpty())
+        assertEquals(listOf("uid"), requester.owners)
     }
 
     @Test
-    fun `updateProfile upserts when no profile is loaded`() = runTest {
+    fun `updateProfile writes the local row and outbox without touching the network`() = runTest {
         val auth = FakeAuthRepository(
             AuthUser(uid = "uid", username = "alice", email = "alice@example.com"),
         )
-        val gateway = FakeDataConnectGateway(
-            profile = null,
-            profileAfterUpsert = userJson(
-                name = "Alice",
-                email = "alice@example.com",
-                description = "Bio",
-                avatarId = 2,
-            ),
-        )
-        val repository = UserRepositoryImpl(gateway, json, IdRegistry(), auth)
+        val gateway = FakeDataConnectGateway()
+        val requester = FakeSyncRequester()
+        val store = newStore()
+        val repository = repository(gateway, store, auth, requester)
 
+        assertTrue(repository.refresh().isSuccess)
         val result = repository.updateProfile(name = "Alice", description = "Bio", avatarId = 2)
 
         assertTrue(result.isSuccess)
-        val upsert = gateway.mutations.single { it.operationName == "UpsertMyProfile" }
-        assertEquals("alice", upsert.variables["username"]?.jsonPrimitive?.contentOrNull)
-        assertEquals("alice@example.com", upsert.variables["email"]?.jsonPrimitive?.contentOrNull)
-        assertEquals("Alice", upsert.variables["name"]?.jsonPrimitive?.contentOrNull)
-        assertEquals("Bio", upsert.variables["description"]?.jsonPrimitive?.contentOrNull)
-        assertEquals(2, upsert.variables["avatarId"]?.jsonPrimitive?.int)
+        val row = assertNotNull(store.profile("uid"))
+        assertEquals("alice", row.username)
+        assertEquals("alice@example.com", row.email)
+        assertEquals("Alice", row.name)
+        assertEquals("Bio", row.description)
+        assertEquals(2, row.avatarId)
+        assertEquals(1_000L, row.changedAt)
+        assertTrue(row.changedBy.isNotBlank())
 
+        val outbox = store.outbox("uid").single()
+        assertEquals(EntityTypes.PROFILE, outbox.entityType)
+        assertEquals(OutboxKinds.UPSERT, outbox.kind)
+        assertEquals(row.changedAt, outbox.changedAt)
+        assertEquals(row.changedBy, outbox.changedBy)
+
+        assertTrue(gateway.mutations.isEmpty())
         assertEquals("Alice", repository.profile.value?.name)
         assertEquals("Bio", repository.profile.value?.description)
         assertEquals(2, repository.profile.value?.avatarId)
     }
 
     @Test
-    fun `updateProfile reuses the persisted username and email`() = runTest {
-        val existing = userJson(
-            username = "alice",
-            name = "Alice",
-            email = "alice@example.com",
-            description = "Old bio",
-            avatarId = 1,
-        )
-        val gateway = FakeDataConnectGateway(profile = existing, profileAfterUpsert = existing)
-        val repository = UserRepositoryImpl(gateway, json, IdRegistry(), FakeAuthRepository(null))
-
-        val result = repository.updateProfile(
-            name = "Alice Updated",
-            description = "New bio",
-            avatarId = 3,
-        )
-
-        assertTrue(result.isSuccess)
-        val upsert = gateway.mutations.single()
-        assertEquals("alice", upsert.variables["username"]?.jsonPrimitive?.contentOrNull)
-        assertEquals("alice@example.com", upsert.variables["email"]?.jsonPrimitive?.contentOrNull)
-
-        // The refresh may still return the previous document; the local merge must win.
-        assertEquals("Alice Updated", repository.profile.value?.name)
-        assertEquals("New bio", repository.profile.value?.description)
-        assertEquals(3, repository.profile.value?.avatarId)
-    }
-
-    @Test
-    fun `updateProfile fails without a profile or auth identity`() = runTest {
-        val gateway = FakeDataConnectGateway(profile = null)
-        val repository = UserRepositoryImpl(gateway, json, IdRegistry(), FakeAuthRepository(null))
+    fun `updateProfile fails without an auth identity`() = runTest {
+        val gateway = FakeDataConnectGateway()
+        val store = newStore()
+        val repository = repository(gateway, store, FakeAuthRepository(null), FakeSyncRequester())
 
         val result = repository.updateProfile(name = "Alice", description = "Bio", avatarId = 1)
 
@@ -134,89 +107,57 @@ class UserRepositoryImplTest {
 
     @Test
     fun `refresh leaves the profile empty without an auth identity`() = runTest {
-        val gateway = FakeDataConnectGateway(profile = null)
-        val repository = UserRepositoryImpl(gateway, json, IdRegistry(), FakeAuthRepository(null))
+        val gateway = FakeDataConnectGateway()
+        val store = newStore()
+        val repository = repository(gateway, store, FakeAuthRepository(null), FakeSyncRequester())
 
         val result = repository.refresh()
 
         assertTrue(result.isSuccess)
+        assertNull(result.getOrNull())
         assertNull(repository.profile.value)
         assertTrue(gateway.mutations.isEmpty())
     }
 
-    @Test
-    fun `updateProfile ignores a profile cached for another account`() = runTest {
-        val auth = FakeAuthRepository(
-            AuthUser(uid = "uid-a", username = "alice", email = "alice@example.com"),
-        )
-        val gateway = FakeDataConnectGateway(
-            profile = userJson(username = "alice", email = "alice@example.com"),
-        )
-        val repository = UserRepositoryImpl(gateway, json, IdRegistry(), auth)
+    private fun newStore(): LocalStore = LocalStore(LocalDatabase(":memory:"))
 
-        assertTrue(repository.refresh().isSuccess)
+    private fun repository(
+        gateway: DataConnectGateway,
+        store: LocalStore,
+        auth: AuthRepository,
+        requester: SyncRequester,
+    ) = UserRepositoryImpl(
+        dataConnect = gateway,
+        json = json,
+        store = store,
+        registry = IdRegistry(),
+        authRepository = auth,
+        clock = SyncClock { 1_000L },
+        notifier = LocalChangeNotifier(),
+        syncRequester = requester,
+    )
+}
 
-        auth.setUser(AuthUser(uid = "uid-b", username = "bob", email = "bob@example.com"))
-        gateway.profile = null
-        gateway.profileAfterUpsert = userJson(
-            id = "uid-b",
-            username = "bob",
-            name = "Bob",
-            email = "bob@example.com",
-        )
+private class FakeSyncRequester : SyncRequester {
+    val owners = mutableListOf<String>()
 
-        val result = repository.updateProfile(name = "Bob", description = "", avatarId = 1)
-
-        assertTrue(result.isSuccess)
-        val upsert = gateway.mutations.single { it.operationName == "UpsertMyProfile" }
-        assertEquals("bob", upsert.variables["username"]?.jsonPrimitive?.contentOrNull)
-        assertEquals("bob@example.com", upsert.variables["email"]?.jsonPrimitive?.contentOrNull)
-        assertEquals("Bob", repository.profile.value?.name)
-    }
-
-    private fun userJson(
-        id: String = "uid",
-        legacyId: Int = 7,
-        username: String = "alice",
-        name: String = "Alice",
-        email: String = "alice@example.com",
-        description: String? = "Bio",
-        avatarId: Int = 1,
-    ): JsonObject = buildJsonObject {
-        put("id", id)
-        put("legacyId", legacyId)
-        put("username", username)
-        put("name", name)
-        put("email", email)
-        put("description", description)
-        put("avatarId", avatarId)
+    override fun requestSync(ownerId: String) {
+        owners += ownerId
     }
 }
 
-private data class RecordedCall(val operationName: String, val variables: JsonObject)
+private class FakeDataConnectGateway : DataConnectGateway {
 
-private class FakeDataConnectGateway(
-    var profile: JsonObject? = null,
-    var profileAfterUpsert: JsonObject? = null,
-) : DataConnectGateway {
-
-    val queries = mutableListOf<RecordedCall>()
-    val mutations = mutableListOf<RecordedCall>()
+    val queries = mutableListOf<String>()
+    val mutations = mutableListOf<String>()
 
     override suspend fun executeQuery(operationName: String, variables: JsonObject): JsonObject {
-        queries += RecordedCall(operationName, variables)
-        return when (operationName) {
-            "GetMyProfile" -> buildJsonObject { put("user", profile ?: JsonNull) }
-            "GetUserByUsername" -> buildJsonObject { put("users", buildJsonArray { }) }
-            else -> JsonObject(emptyMap())
-        }
+        queries += operationName
+        return JsonObject(emptyMap())
     }
 
     override suspend fun executeMutation(operationName: String, variables: JsonObject): JsonObject {
-        mutations += RecordedCall(operationName, variables)
-        if (operationName == "UpsertMyProfile") {
-            profile = profileAfterUpsert
-        }
+        mutations += operationName
         return JsonObject(emptyMap())
     }
 }

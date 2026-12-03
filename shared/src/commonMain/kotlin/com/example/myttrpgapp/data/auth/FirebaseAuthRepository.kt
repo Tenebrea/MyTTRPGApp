@@ -114,21 +114,31 @@ class FirebaseAuthRepository(
         Firebase.auth.currentUser?.getIdToken(forceRefresh)
     }.getOrNull()
 
+    /**
+     * Best-effort bootstrap of the server profile after auth creates an account.
+     *
+     * The mutation is insert-only, so a repeated Google sign-in fails with
+     * PROFILE_EXISTS instead of clobbering edits. Any failure is ignored: the
+     * offline-first profile repository and [com.example.myttrpgapp.data.sync.SyncManager]
+     * create the row on the next sync.
+     */
     private suspend fun upsertProfile(
         username: String,
         email: String,
         displayName: String = username,
     ) {
-        dataConnect.executeMutation(
-            operationName = "UpsertMyProfile",
-            variables = buildJsonObject {
-                put("username", username)
-                put("name", displayName)
-                put("email", email)
-                put("description", "")
-                put("avatarId", 1)
-            },
-        )
+        runCatching {
+            dataConnect.executeMutation(
+                operationName = "UpsertMyProfile",
+                variables = buildJsonObject {
+                    put("username", username)
+                    put("name", displayName)
+                    put("email", email)
+                    put("description", "")
+                    put("avatarId", 1)
+                },
+            )
+        }
     }
 
     private fun FirebaseUser.toAuthUser(): AuthUser {

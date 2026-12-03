@@ -1,6 +1,9 @@
 package com.example.myttrpgapp.data.mapper
 
+import com.example.myttrpgapp.data.local.LocalStore
 import com.example.myttrpgapp.domain.error.AppException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Bridges Data Connect UUIDs with the Int ids used by the immutable domain models.
@@ -18,6 +21,66 @@ class IdRegistry {
     private val parentByUuid = HashMap<String, String>()
     private var nextTempId = -1
 
+    private val hydrateMutex = Mutex()
+    private val allocateMutex = Mutex()
+    private var hydrated = false
+
+    /** Loads the persisted UUID -> local id mapping exactly once. */
+    suspend fun ensureLoaded(store: LocalStore) {
+        if (hydrated) return
+        hydrateMutex.withLock {
+            if (hydrated) return
+            store.ids().forEach { row ->
+                synchronized(lock) {
+                    intByUuid[row.uuid] = row.localId
+                    uuidByInt[row.localId] = row.uuid
+                }
+            }
+            hydrated = true
+        }
+    }
+
+    /**
+     * Returns the permanent local id for [uuid], allocating one from the local
+     * database on first sight. Character ids are never re-keyed to the server's
+     * `legacyId`, so an id handed to the UI stays valid for the row's lifetime.
+     */
+    suspend fun allocatePersistent(
+        store: LocalStore,
+        uuid: String,
+        legacyId: Int?,
+        entityType: String,
+    ): Int {
+        ensureLoaded(store)
+        val key = normalize(uuid)
+        if (key.isBlank()) return newTempId()
+        intFor(key)?.let { id ->
+            store.registerId(key, id, legacyId, entityType)
+            return id
+        }
+        return allocateMutex.withLock {
+            intFor(key)?.let { id ->
+                store.registerId(key, id, legacyId, entityType)
+                return@withLock id
+            }
+            val newId = store.nextLocalId()
+            synchronized(lock) {
+                intByUuid[key] = newId
+                uuidByInt[newId] = key
+            }
+            store.registerId(key, newId, legacyId, entityType)
+            newId
+        }
+    }
+
+    /** Records a server legacy id without changing the domain id. */
+    suspend fun rememberLegacyId(store: LocalStore, uuid: String, legacyId: Int?, entityType: String) {
+        val key = normalize(uuid)
+        if (key.isBlank()) return
+        val id = intFor(key) ?: return
+        store.registerId(key, id, legacyId, entityType)
+    }
+
     /** Registers a row; returns the domain id (server value or temporary one). */
     fun register(uuid: String, legacyId: Int?): Int = synchronized(lock) {
         val key = normalize(uuid)
@@ -32,6 +95,18 @@ class IdRegistry {
         intByUuid[key] = id
         uuidByInt[id] = key
         id
+    }
+
+    /**
+     * Associates an already-persisted local id with a UUID. Used when reading
+     * cached rows, whose id was allocated and stored earlier.
+     */
+    fun bind(uuid: String, localId: Int): Int = synchronized(lock) {
+        val key = normalize(uuid)
+        if (key.isBlank()) return@synchronized localId
+        intByUuid[key] = localId
+        uuidByInt[localId] = key
+        localId
     }
 
     fun uuidFor(id: Int): String? = synchronized(lock) { uuidByInt[id] }

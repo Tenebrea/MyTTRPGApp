@@ -33,10 +33,11 @@ import com.example.myttrpgapp.domain.model.themes.Might
 import com.example.myttrpgapp.domain.model.themes.SpecialImprovement
 import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.presentation.characterSheet.CharacterSheetEvent
+import com.example.myttrpgapp.presentation.common.mightLabel
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.add
-import myttrpgapp.shared.generated.resources.remove
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -68,19 +69,20 @@ fun ThemeEditorDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (isFellowship) "Edit fellowship theme" else "Edit theme",
+                        text = if (isFellowship) stringResource(Res.string.theme_edit_fellowship)
+                        else stringResource(Res.string.theme_edit),
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = { onEvent(CharacterSheetEvent.OnCloseThemeEditor) }) {
-                        Text("Close")
+                        Text(stringResource(Res.string.common_close))
                     }
                 }
 
                 OutlinedTextField(
                     value = theme.name.name,
                     onValueChange = { onEvent(CharacterSheetEvent.OnThemeNameChange(theme.id, it)) },
-                    label = { Text("Theme name") },
+                    label = { Text(stringResource(Res.string.theme_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -88,18 +90,18 @@ fun ThemeEditorDialog(
                 OutlinedTextField(
                     value = theme.group,
                     onValueChange = { onEvent(CharacterSheetEvent.OnThemeGroupChange(theme.id, it)) },
-                    label = { Text("Group") },
+                    label = { Text(stringResource(Res.string.theme_group_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                Text("Might", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(Res.string.theme_might_label), style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Might.entries.forEach { might ->
                         FilterChip(
                             selected = theme.might == might,
                             onClick = { onEvent(CharacterSheetEvent.OnThemeMightChange(theme.id, might)) },
-                            label = { Text(might.name.lowercase().replaceFirstChar { it.uppercaseChar() }) },
+                            label = { Text(mightLabel(might)) },
                         )
                     }
                 }
@@ -107,7 +109,7 @@ fun ThemeEditorDialog(
                 OutlinedTextField(
                     value = theme.description,
                     onValueChange = { onEvent(CharacterSheetEvent.OnThemeDescriptionChange(theme.id, it)) },
-                    label = { Text("Description") },
+                    label = { Text(stringResource(Res.string.common_description)) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -115,12 +117,12 @@ fun ThemeEditorDialog(
                 OutlinedTextField(
                     value = theme.quest,
                     onValueChange = { onEvent(CharacterSheetEvent.OnThemeQuestChange(theme.id, it)) },
-                    label = { Text("Quest") },
+                    label = { Text(stringResource(Res.string.theme_quest)) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                EditorSectionTitle("Power tags")
+                EditorSectionTitle(stringResource(Res.string.theme_power_tags))
                 theme.powerTags.forEach { tag ->
                     EditTagComposable(
                         tag = tag,
@@ -146,10 +148,10 @@ fun ThemeEditorDialog(
                             .size(18.dp)
                             .padding(end = 4.dp),
                     )
-                    Text("Add power tag")
+                    Text(stringResource(Res.string.theme_add_power_tag))
                 }
 
-                EditorSectionTitle("Weakness tags")
+                EditorSectionTitle(stringResource(Res.string.theme_weakness_tags))
                 theme.weaknessTags.forEach { tag ->
                     EditTagComposable(
                         tag = tag,
@@ -175,10 +177,10 @@ fun ThemeEditorDialog(
                             .size(18.dp)
                             .padding(end = 4.dp),
                     )
-                    Text("Add weakness tag")
+                    Text(stringResource(Res.string.theme_add_weakness_tag))
                 }
 
-                EditorSectionTitle("Special improvements")
+                EditorSectionTitle(stringResource(Res.string.theme_special_improvements))
                 theme.specialImprovements.forEach { improvement ->
                     SpecialImprovementEditorRow(
                         improvement = improvement,
@@ -219,7 +221,7 @@ fun ThemeEditorDialog(
                             .size(18.dp)
                             .padding(end = 4.dp),
                     )
-                    Text("Add special improvement")
+                    Text(stringResource(Res.string.theme_add_improvement))
                 }
 
                 Row(
@@ -231,14 +233,14 @@ fun ThemeEditorDialog(
                             onClick = { onEvent(CharacterSheetEvent.OnRemoveThemeClick(theme.id)) },
                             modifier = Modifier.heightIn(min = 40.dp),
                         ) {
-                            Text("Delete theme")
+                            Text(stringResource(Res.string.theme_delete))
                         }
                     }
                     Button(
                         onClick = { onEvent(CharacterSheetEvent.OnCloseThemeEditor) },
                         modifier = Modifier.heightIn(min = 40.dp),
                     ) {
-                        Text("Done")
+                        Text(stringResource(Res.string.common_done))
                     }
                 }
             }
@@ -271,21 +273,21 @@ private fun SpecialImprovementEditorRow(
             TextField(
                 value = improvement.name,
                 onValueChange = onNameChange,
-                label = { Text("Improvement name") },
+                label = { Text(stringResource(Res.string.improvement_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             TextField(
                 value = improvement.description,
                 onValueChange = onDescriptionChange,
-                label = { Text("Improvement description") },
+                label = { Text(stringResource(Res.string.improvement_description)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
         IconButton(onClick = onRemove) {
             Icon(
                 painter = painterResource(Res.drawable.remove),
-                contentDescription = "Remove ${improvement.name} improvement",
+                contentDescription = stringResource(Res.string.improvement_remove, improvement.name),
             )
         }
     }

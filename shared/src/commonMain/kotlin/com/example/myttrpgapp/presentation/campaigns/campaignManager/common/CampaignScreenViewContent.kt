@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myhabitapp.ui.theme.TTRPGAppTheme
@@ -37,11 +36,12 @@ import com.example.myttrpgapp.domain.model.campaign.CampaignStatus
 import com.example.myttrpgapp.presentation.campaigns.campaignManager.CampaignScreenEvents
 import com.example.myttrpgapp.presentation.campaigns.campaignManager.CampaignScreenUiState
 import com.example.myttrpgapp.presentation.campaigns.common.CampaignStatusChip
+import com.example.myttrpgapp.presentation.common.campaignStatusLabel
+import com.example.myttrpgapp.presentation.common.shortName
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.campaigns
-import myttrpgapp.shared.generated.resources.profile
-import myttrpgapp.shared.generated.resources.remove
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -76,7 +76,7 @@ fun CampaignScreenViewContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (campaign.name.isNotBlank()) campaign.name else "Untitled Campaign",
+                        text = if (campaign.name.isNotBlank()) campaign.name else stringResource(Res.string.campaign_untitled),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -93,13 +93,13 @@ fun CampaignScreenViewContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             painter = painterResource(Res.drawable.profile),
-                            contentDescription = "GM",
+                            contentDescription = stringResource(Res.string.common_gm),
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "GM ID: ${campaign.gmId}",
+                            text = stringResource(Res.string.campaign_gm_id, campaign.gmId),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -109,13 +109,17 @@ fun CampaignScreenViewContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             painter = painterResource(Res.drawable.campaigns),
-                            contentDescription = "Players",
+                            contentDescription = stringResource(Res.string.common_players),
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "${campaign.players.size} / ${campaign.maxPlayerCount} Players",
+                            text = stringResource(
+                                Res.string.campaign_players_count,
+                                campaign.players.size,
+                                campaign.maxPlayerCount,
+                            ),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -127,7 +131,8 @@ fun CampaignScreenViewContent(
                         color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Text(
-                            text = if (campaign.price <= 0) "Free" else "$${campaign.price} / session",
+                            text = if (campaign.price <= 0) stringResource(Res.string.campaign_free)
+                            else stringResource(Res.string.campaign_price_per_session, campaign.price),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -141,7 +146,10 @@ fun CampaignScreenViewContent(
                             color = MaterialTheme.colorScheme.tertiaryContainer
                         ) {
                             Text(
-                                text = "Starts: ${campaign.startDate.month.name.first() + campaign.startDate.month.name.substring(1, 3).lowercase(LocalLocale.current.platformLocale)} ${campaign.startDate.day}",
+                                text = stringResource(
+                                    Res.string.campaign_starts,
+                                    "${campaign.startDate.month.shortName()} ${campaign.startDate.day}",
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -164,12 +172,12 @@ fun CampaignScreenViewContent(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "Campaign Description",
+                    text = stringResource(Res.string.campaign_description_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = if (campaign.description.isNotBlank()) campaign.description else "No campaign description provided.",
+                    text = if (campaign.description.isNotBlank()) campaign.description else stringResource(Res.string.campaign_no_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -188,7 +196,7 @@ fun CampaignScreenViewContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Change Campaign Status",
+                    text = stringResource(Res.string.campaign_change_status),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -201,10 +209,7 @@ fun CampaignScreenViewContent(
                             selected = campaign.status == status,
                             onClick = { onEvent(CampaignScreenEvents.UpdateStatus(status)) },
                             label = {
-                                Text(
-                                    text = status.name.replace("_", " ").lowercase()
-                                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
-                                )
+                                Text(text = campaignStatusLabel(status))
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -233,7 +238,11 @@ fun CampaignScreenViewContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Enrolled Players (${campaign.players.size}/${campaign.maxPlayerCount})",
+                        text = stringResource(
+                            Res.string.campaign_enrolled_players,
+                            campaign.players.size,
+                            campaign.maxPlayerCount,
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -241,7 +250,7 @@ fun CampaignScreenViewContent(
 
                 if (campaign.players.isEmpty()) {
                     Text(
-                        text = "No players have joined this campaign yet.",
+                        text = stringResource(Res.string.campaign_no_players),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
@@ -289,7 +298,7 @@ fun CampaignScreenViewContent(
                                 ) {
                                     Icon(
                                         painter = painterResource(Res.drawable.remove),
-                                        contentDescription = "Remove player ${player.name}",
+                                        contentDescription = stringResource(Res.string.campaign_remove_player, player.name),
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -313,7 +322,7 @@ fun CampaignScreenViewContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Adventuring Party (${campaign.characters.size})",
+                        text = stringResource(Res.string.campaign_adventuring_party, campaign.characters.size),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -346,7 +355,7 @@ fun CampaignScreenViewContent(
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Delete Campaign", style = MaterialTheme.typography.labelLarge)
+            Text(text = stringResource(Res.string.campaign_delete), style = MaterialTheme.typography.labelLarge)
         }
     }
 }

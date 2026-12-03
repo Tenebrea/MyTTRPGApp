@@ -59,7 +59,10 @@ class AuthViewModel(
                     userRepository.refresh()
                     sendEffect(AuthEffect.NavigateToApp)
                 }
-                .onFailure { error -> setState { copy(errorMessage = authErrorMessage(error)) } }
+                .onFailure { error ->
+                    val message = authErrorMessage(error)
+                    setState { copy(errorMessage = message) }
+                }
             setState { copy(isLoading = false) }
         }
     }
@@ -78,7 +81,10 @@ class AuthViewModel(
                     userRepository.refresh()
                     sendEffect(AuthEffect.NavigateToApp)
                 }
-                .onFailure { error -> setState { copy(errorMessage = authErrorMessage(error)) } }
+                .onFailure { error ->
+                    val message = authErrorMessage(error)
+                    setState { copy(errorMessage = message) }
+                }
             setState { copy(isLoading = false) }
         }
     }

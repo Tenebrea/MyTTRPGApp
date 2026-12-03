@@ -30,13 +30,11 @@ import com.example.myttrpgapp.domain.model.tags.TagCategory
 import com.example.myttrpgapp.domain.model.tags.TagState
 import com.example.myttrpgapp.domain.model.themes.SpecialImprovement
 import com.example.myttrpgapp.domain.model.themes.Theme
+import com.example.myttrpgapp.presentation.common.mightLabel
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.adventure_theme
-import myttrpgapp.shared.generated.resources.greatness_theme
-import myttrpgapp.shared.generated.resources.origin_theme
-import myttrpgapp.shared.generated.resources.status_selectable
-import myttrpgapp.shared.generated.resources.status_selected
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -86,7 +84,7 @@ fun ThemeComposable(
                     }
                     Image(
                         painter = mightPainter,
-                        contentDescription = "Theme might level ${theme.might.name}",
+                        contentDescription = stringResource(Res.string.theme_might_level, mightLabel(theme.might)),
                         modifier = Modifier.height(lineHeightDp * 2)
                     )
                     TagComposable(
@@ -104,7 +102,7 @@ fun ThemeComposable(
                             modifier = Modifier.padding(16.dp)
                         ) {
                             Text(
-                                text = "Description",
+                                text = stringResource(Res.string.common_description),
                                 style = MaterialTheme.typography.displaySmall,
                             )
                             Text(
@@ -147,20 +145,20 @@ fun ThemeComposable(
                     ) {
                         Counter(
                             count = theme.milestoneCount,
-                            name = "Milestone",
+                            name = stringResource(Res.string.counter_milestone),
                             modifier = Modifier.weight(1f),
                             onClick = onMilestoneClick
                         )
                         Counter(
                             count = theme.abandonCount,
-                            name = "Abandon",
+                            name = stringResource(Res.string.counter_abandon),
                             modifier = Modifier.weight(1f),
                             onClick = onAbandonClick
                         )
                     }
                     Counter(
                         count = theme.improveCount,
-                        name = "Improve",
+                        name = stringResource(Res.string.counter_improve),
                         onClick = onImproveClick
                     )
                 }
@@ -173,7 +171,7 @@ fun ThemeComposable(
                         modifier = Modifier.padding(16.dp)
                     ) {
                         Text(
-                            text = "Quest",
+                            text = stringResource(Res.string.theme_quest),
                             style = MaterialTheme.typography.displaySmall,
                         )
                         Text(
@@ -253,9 +251,9 @@ fun Counter(
                         painterResource(Res.drawable.status_selectable)
                     },
                     contentDescription = if (isSelected) {
-                        "$name level $i selected (tap to unselect)"
+                        stringResource(Res.string.counter_selected_desc, name, i)
                     } else {
-                        "$name level $i (tap to select)"
+                        stringResource(Res.string.counter_unselected_desc, name, i)
                     },
                     modifier = Modifier
                         .clickable { onClick(if (i == count) i - 1 else i) }

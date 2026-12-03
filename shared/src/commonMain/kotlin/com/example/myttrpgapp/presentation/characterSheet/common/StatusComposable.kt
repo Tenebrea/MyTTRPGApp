@@ -23,9 +23,9 @@ import com.example.myhabitapp.ui.theme.TTRPGAppTheme
 import com.example.myttrpgapp.domain.model.statuses.Status
 import com.example.myttrpgapp.domain.model.tags.TagState
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.status_selectable
-import myttrpgapp.shared.generated.resources.status_selected
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun StatusComposable(
@@ -57,7 +57,7 @@ fun StatusComposable(
                     for (i in 1..6) {
                         Image(
                             painter = if (i in status.markedValues) painterResource(Res.drawable.status_selected) else painterResource(Res.drawable.status_selectable),
-                            contentDescription = "Status level $i selected",
+                            contentDescription = stringResource(Res.string.status_level_selected, i),
                             modifier = Modifier.padding(4.dp).height(lineHeightDp).clickable { onLevelClick(i) }
                         )
                     }

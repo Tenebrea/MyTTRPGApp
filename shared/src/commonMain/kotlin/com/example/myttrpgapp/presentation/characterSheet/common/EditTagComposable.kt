@@ -13,10 +13,11 @@ import com.example.myhabitapp.ui.theme.TTRPGAppTheme
 import com.example.myttrpgapp.domain.model.tags.Tag
 import com.example.myttrpgapp.domain.model.tags.TagCategory
 import com.example.myttrpgapp.domain.model.tags.TagState
+import com.example.myttrpgapp.presentation.common.tagCategoryLabel
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.remove
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
-import java.util.Locale
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun EditTagComposable(
@@ -33,7 +34,7 @@ fun EditTagComposable(
             value = tag.name,
             onValueChange = { onValueChanged(it) },
             maxLines = 1,
-            placeholder = { Text(text = "Tag name") },
+            placeholder = { Text(text = stringResource(Res.string.tag_name_label)) },
             modifier = Modifier.weight(1f)
         )
         IconButton(
@@ -41,13 +42,11 @@ fun EditTagComposable(
         ) {
             Icon(
                 painter = painterResource(Res.drawable.remove),
-                contentDescription = "Remove ${tag.name} ${
-                    tag.tagCategory.name.replaceFirstChar {
-                        if (it.isLowerCase()) it.titlecase(
-                            Locale.ROOT
-                        ) else it.toString()
-                    }
-                } tag"
+                contentDescription = stringResource(
+                    Res.string.tag_remove,
+                    tag.name,
+                    tagCategoryLabel(tag.tagCategory),
+                )
             )
         }
     }

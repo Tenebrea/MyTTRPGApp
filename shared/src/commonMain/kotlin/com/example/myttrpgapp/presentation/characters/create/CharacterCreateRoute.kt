@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myhabitapp.ui.theme.TTRPGAppTheme
+import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CharacterCreateRoute(
@@ -47,19 +50,18 @@ fun CharacterCreateRoute(
                 onClick = { onEvent(CharacterCreateEvent.OnCancel) },
                 enabled = !uiState.isSaving,
             ) {
-                Text("← Back")
+                Text(stringResource(Res.string.common_back))
             }
             Spacer(modifier = Modifier.weight(1f))
         }
 
         Text(
-            text = "Create a character",
+            text = stringResource(Res.string.character_create_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
-            text = "Give your adventurer a name and a short backstory. " +
-                "You can fill in the rest of the sheet afterwards.",
+            text = stringResource(Res.string.character_create_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
         )
@@ -67,18 +69,18 @@ fun CharacterCreateRoute(
         OutlinedTextField(
             value = uiState.name,
             onValueChange = { onEvent(CharacterCreateEvent.OnNameChange(it)) },
-            label = { Text("Character name") },
+            label = { Text(stringResource(Res.string.character_name_label)) },
             singleLine = true,
             enabled = !uiState.isSaving,
             isError = uiState.errorMessage != null && uiState.name.isBlank(),
-            supportingText = { Text("${uiState.name.length}/50") },
+            supportingText = { Text(stringResource(Res.string.character_name_counter, uiState.name.length)) },
             modifier = Modifier.fillMaxWidth(),
         )
 
         OutlinedTextField(
             value = uiState.description,
             onValueChange = { onEvent(CharacterCreateEvent.OnDescriptionChange(it)) },
-            label = { Text("Description (optional)") },
+            label = { Text(stringResource(Res.string.character_description_optional)) },
             enabled = !uiState.isSaving,
             minLines = 4,
             maxLines = 8,
@@ -105,7 +107,7 @@ fun CharacterCreateRoute(
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             } else {
-                Text("Create character")
+                Text(stringResource(Res.string.character_create_submit))
             }
         }
 
@@ -114,7 +116,7 @@ fun CharacterCreateRoute(
             enabled = !uiState.isSaving,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Cancel")
+            Text(stringResource(Res.string.common_cancel))
         }
     }
 }

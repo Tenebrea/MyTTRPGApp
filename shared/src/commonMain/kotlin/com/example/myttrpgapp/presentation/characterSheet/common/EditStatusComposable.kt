@@ -22,10 +22,9 @@ import androidx.compose.ui.unit.dp
 import com.example.myhabitapp.ui.theme.TTRPGAppTheme
 import com.example.myttrpgapp.domain.model.statuses.Status
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.remove
-import myttrpgapp.shared.generated.resources.status_selectable
-import myttrpgapp.shared.generated.resources.status_selected
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun EditStatusComposable(
@@ -47,7 +46,7 @@ fun EditStatusComposable(
                 value = status.name,
                 onValueChange = { onValueChanged(it) },
                 maxLines = 1,
-                placeholder = { Text(text = "Status name") },
+                placeholder = { Text(text = stringResource(Res.string.status_name_label)) },
                 modifier = Modifier.weight(1f)
             )
             IconButton(
@@ -55,7 +54,7 @@ fun EditStatusComposable(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.remove),
-                    contentDescription = "Remove ${status.name} status"
+                    contentDescription = stringResource(Res.string.status_remove, status.name)
                 )
             }
         }
@@ -66,7 +65,7 @@ fun EditStatusComposable(
             for (i in 1..6) {
                 Image(
                     painter = if (i in status.markedValues) painterResource(Res.drawable.status_selected) else painterResource(Res.drawable.status_selectable),
-                    contentDescription = "Status level $i selected",
+                    contentDescription = stringResource(Res.string.status_level_selected, i),
                     modifier = Modifier
                         .padding(4.dp)
                         .height(lineHeightDp)

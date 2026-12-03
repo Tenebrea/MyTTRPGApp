@@ -36,10 +36,11 @@ import com.example.myttrpgapp.domain.model.tags.TagState
 import com.example.myttrpgapp.domain.model.themes.Might
 import com.example.myttrpgapp.domain.model.themes.SpecialImprovement
 import com.example.myttrpgapp.domain.model.themes.Theme
+import com.example.myttrpgapp.presentation.common.mightLabel
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.add
-import myttrpgapp.shared.generated.resources.remove
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun EditThemeComposable(
@@ -70,7 +71,7 @@ fun EditThemeComposable(
         TextField(
             value = theme.name.name,
             onValueChange = onNameChange,
-            placeholder = { Text("Theme name") },
+            placeholder = { Text(stringResource(Res.string.theme_name_label)) },
             modifier = Modifier.fillMaxWidth(),
             maxLines = 1
         )
@@ -81,7 +82,7 @@ fun EditThemeComposable(
             TextField(
                 value = theme.group,
                 onValueChange = onThemeGroupChange,
-                placeholder = { Text("Theme group") },
+                placeholder = { Text(stringResource(Res.string.theme_group_placeholder)) },
                 modifier = Modifier.weight(1f),
                 maxLines = 1
             )
@@ -90,7 +91,7 @@ fun EditThemeComposable(
             OutlinedCard(modifier = Modifier.weight(1f)) {
                 Column(modifier = Modifier.fillMaxWidth().clickable { expandedState = true }) {
                     Text(
-                        text = theme.might.name,
+                        text = mightLabel(theme.might),
                         modifier = Modifier.padding(start = 4.dp)
                     )
                     DropdownMenu(
@@ -98,21 +99,21 @@ fun EditThemeComposable(
                         onDismissRequest = { expandedState = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Origin") },
+                            text = { Text(mightLabel(Might.ORIGIN)) },
                             onClick = {
                                 onThemeMightChange(Might.GREATNESS)
                                 expandedState = false
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Adventure") },
+                            text = { Text(mightLabel(Might.ADVENTURE)) },
                             onClick = {
                                 onThemeMightChange(Might.GREATNESS)
                                 expandedState = false
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Greatness") },
+                            text = { Text(mightLabel(Might.GREATNESS)) },
                             onClick = {
                                 onThemeMightChange(Might.GREATNESS)
                                 expandedState = false
@@ -132,7 +133,7 @@ fun EditThemeComposable(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "Description",
+                    text = stringResource(Res.string.common_description),
                     style = MaterialTheme.typography.displaySmall,
                 )
                 TextField(
@@ -151,7 +152,7 @@ fun EditThemeComposable(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Power tags",
+                        text = stringResource(Res.string.theme_power_tags),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     IconButton(
@@ -159,7 +160,7 @@ fun EditThemeComposable(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.add),
-                            contentDescription = "Add power tag"
+                            contentDescription = stringResource(Res.string.theme_add_power_tag)
                         )
                     }
                 }
@@ -183,7 +184,7 @@ fun EditThemeComposable(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Weakness tags",
+                        text = stringResource(Res.string.theme_weakness_tags),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     IconButton(
@@ -191,7 +192,7 @@ fun EditThemeComposable(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.add),
-                            contentDescription = "Add weakness tag"
+                            contentDescription = stringResource(Res.string.theme_add_weakness_tag)
                         )
                     }
                 }
@@ -214,7 +215,7 @@ fun EditThemeComposable(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "Quest",
+                    text = stringResource(Res.string.theme_quest),
                     style = MaterialTheme.typography.displaySmall,
                 )
                 TextField(
@@ -236,7 +237,7 @@ fun EditThemeComposable(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Special improvements",
+                        text = stringResource(Res.string.theme_special_improvements),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     IconButton(
@@ -244,7 +245,7 @@ fun EditThemeComposable(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.add),
-                            contentDescription = "Add special improvement"
+                            contentDescription = stringResource(Res.string.theme_add_improvement)
                         )
                     }
                 }
@@ -272,7 +273,10 @@ fun EditThemeComposable(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.remove),
-                                contentDescription = "Remove ${specialImprovement.name} special improvement"
+                                contentDescription = stringResource(
+                                    Res.string.improvement_remove,
+                                    specialImprovement.name,
+                                )
                             )
                         }
                     }
@@ -287,7 +291,7 @@ fun EditThemeComposable(
             shape = RoundedCornerShape(8.dp)
         ) {
             Text(
-                text = "Save theme"
+                text = stringResource(Res.string.theme_save)
             )
         }
         OutlinedButton(
@@ -296,7 +300,7 @@ fun EditThemeComposable(
             shape = RoundedCornerShape(8.dp)
         ) {
             Text(
-                text = "Delete theme"
+                text = stringResource(Res.string.theme_delete)
             )
         }
     }

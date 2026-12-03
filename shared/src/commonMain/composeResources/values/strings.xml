@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_save">Save</string>
+    <string name="common_close">Close</string>
+    <string name="common_done">Done</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_back">← Back</string>
+    <string name="common_description">Description</string>
+    <string name="common_search">Search</string>
+    <string name="common_gm">GM</string>
+    <string name="common_players">Players</string>
+    <string name="common_campaigns">Campaigns</string>
+    <string name="common_characters">Characters</string>
+
+    <!-- Navigation -->
+    <string name="nav_campaigns">Campaigns</string>
+    <string name="nav_characters">Characters</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth -->
+    <string name="auth_title_register">Create your account</string>
+    <string name="auth_title_login">Welcome back</string>
+    <string name="auth_subtitle_register">Pick a unique username, add your email and a password.</string>
+    <string name="auth_subtitle_login">Sign in with your username and password.</string>
+    <string name="auth_remembered_accounts">Remembered accounts</string>
+    <string name="auth_forget_account">Forget @%1$s</string>
+    <string name="auth_username">Username</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_remember_account">Remember this account</string>
+    <string name="auth_create_account">Create account</string>
+    <string name="auth_sign_in">Sign in</string>
+    <string name="auth_continue_google">Continue with Google</string>
+    <string name="auth_switch_to_login">Already have an account? Sign in</string>
+    <string name="auth_switch_to_register">New here? Create an account</string>
+
+    <!-- Auth errors -->
+    <string name="error_invalid_input">Invalid input</string>
+    <string name="auth_error_username_taken">That username is already taken</string>
+    <string name="auth_error_wrong_credentials">Wrong username or password</string>
+    <string name="auth_error_weak_password">That password is too weak</string>
+    <string name="auth_error_invalid_email">That email address is not valid</string>
+    <string name="auth_error_too_many">Too many attempts. Try again in a moment</string>
+    <string name="auth_error_network">Network error. Check your connection and try again</string>
+    <string name="auth_error_generic">Something went wrong. Please try again</string>
+    <string name="auth_validation_enter_username">Enter a username</string>
+    <string name="auth_validation_min_length">Username must be at least %1$d characters</string>
+    <string name="auth_validation_max_length">Username must be at most %1$d characters</string>
+    <string name="auth_validation_charset">Use lowercase letters, digits and underscores only</string>
+    <string name="auth_validation_enter_email">Enter a valid email address</string>
+    <string name="auth_validation_password_min">Password must be at least %1$d characters</string>
+    <string name="auth_validation_enter_password">Enter your password</string>
+    <string name="auth_validation_google_unavailable">Google sign-in is not configured for this platform yet</string>
+    <string name="auth_validation_google_cancelled">Google sign-in was cancelled</string>
+
+    <!-- Generic errors -->
+    <string name="error_session_expired">Your session has expired. Please sign in again.</string>
+    <string name="error_network">No connection to the server. Changes will be retried.</string>
+    <string name="error_not_found">The requested item was not found</string>
+    <string name="error_invalid_data">Invalid data</string>
+    <string name="error_server">Server error. Please try again</string>
+    <string name="error_generic">Something went wrong</string>
+
+    <!-- Campaign search -->
+    <string name="campaign_search_title">Explore Campaigns</string>
+    <string name="campaign_search_subtitle">Find tabletop RPG games to join or browse active adventures</string>
+    <string name="campaign_search_placeholder">Search campaigns, GMs...</string>
+    <string name="campaign_search_filters">⚙ Filters</string>
+    <string name="campaign_search_filter_by">Filter by</string>
+    <string name="campaign_filter_free">Free Sessions</string>
+    <string name="campaign_filter_looking_for_players">Looking for Players</string>
+    <string name="campaign_search_count">Campaigns available: %1$d</string>
+    <string name="campaign_search_clear_all">Clear All</string>
+    <string name="campaign_search_empty_title">No Campaigns Found</string>
+    <string name="campaign_search_empty_body">Try adjusting your search keywords or active filters to find available games.</string>
+    <string name="campaign_search_reset">Reset Search &amp; Filters</string>
+    <string name="campaign_search_error_favorites">Could not update favorites</string>
+    <string name="campaign_search_error_load">Could not load campaigns</string>
+    <string name="campaign_search_application_sent">Application sent</string>
+    <string name="campaign_search_error_apply">Could not apply to this campaign</string>
+
+    <!-- Campaign common -->
+    <string name="campaign_gm_id">GM ID: %1$d</string>
+    <string name="campaign_players_count">%1$d / %2$d Players</string>
+    <string name="campaign_free">Free</string>
+    <string name="campaign_price_per_session">$%1$d / session</string>
+    <string name="campaign_party_count">Party (%1$d)</string>
+    <string name="campaign_action_apply">Apply to Join</string>
+    <string name="campaign_action_in_progress">In Progress</string>
+    <string name="campaign_status_looking_for_players">Looking for Players</string>
+    <string name="campaign_status_started">Started</string>
+    <string name="campaign_status_paused">Paused</string>
+    <string name="campaign_status_finished">Finished</string>
+    <string name="campaign_status_cancelled">Cancelled</string>
+
+    <!-- Campaign manager -->
+    <string name="campaign_loading">Loading campaign details...</string>
+    <string name="campaign_edit_title">Edit Campaign</string>
+    <string name="campaign_manager_title">Campaign Manager</string>
+    <string name="campaign_gm_view">Game Master View</string>
+    <string name="campaign_save_content_desc">Save campaign</string>
+    <string name="campaign_edit_content_desc">Edit Campaign</string>
+    <string name="campaign_error_input">Please fill in all required campaign fields correctly.</string>
+    <string name="campaign_error_network">Network error. Please try again.</string>
+    <string name="campaign_untitled">Untitled Campaign</string>
+    <string name="campaign_starts">Starts: %1$s</string>
+    <string name="campaign_description_title">Campaign Description</string>
+    <string name="campaign_no_description">No campaign description provided.</string>
+    <string name="campaign_change_status">Change Campaign Status</string>
+    <string name="campaign_enrolled_players">Enrolled Players (%1$d/%2$d)</string>
+    <string name="campaign_no_players">No players have joined this campaign yet.</string>
+    <string name="campaign_remove_player">Remove player %1$s</string>
+    <string name="campaign_adventuring_party">Adventuring Party (%1$d)</string>
+    <string name="campaign_delete">Delete Campaign</string>
+    <string name="campaign_info_title">Campaign Information</string>
+    <string name="campaign_name_label">Campaign Name</string>
+    <string name="campaign_name_placeholder">Enter campaign title...</string>
+    <string name="campaign_description_placeholder">Describe the setting, lore, and story hook...</string>
+    <string name="campaign_start_date_label">Start Date (YYYY-MM-DD)</string>
+    <string name="campaign_start_date_placeholder">e.g. 2025-06-01</string>
+    <string name="campaign_max_players">Max Players</string>
+    <string name="campaign_price_label">Price ($ / session)</string>
+    <string name="campaign_status_label">Campaign Status</string>
+    <string name="campaign_save_changes">Save Changes</string>
+    <string name="campaign_error_not_found">Campaign not found</string>
+    <string name="campaign_error_name_required">Campaign name is required</string>
+
+    <!-- Characters -->
+    <string name="character_create_content_desc">Create character</string>
+    <string name="character_new">New Character</string>
+    <string name="character_loading">Loading characters...</string>
+    <string name="character_empty_title">No Characters Yet</string>
+    <string name="character_empty_body">Begin your legend by creating your first character sheet. Track your themes, power tags, and statuses in one place.</string>
+    <string name="character_create">Create Character</string>
+    <string name="character_roster">Character Roster</string>
+    <string name="character_ready_count">Characters ready: %1$d</string>
+    <string name="character_portrait_of">Portrait of %1$s</string>
+    <string name="character_default_portrait_of">Default portrait of %1$s</string>
+    <string name="character_options_for">Options for %1$s</string>
+    <string name="character_export_json">Export JSON</string>
+    <string name="character_export">Export</string>
+    <string name="character_export_fellowship">Export Fellowship Themecard</string>
+    <string name="character_export_fellowship_content_desc">Export fellowship</string>
+    <string name="character_create_title">Create a character</string>
+    <string name="character_create_subtitle">Give your adventurer a name and a short backstory. You can fill in the rest of the sheet afterwards.</string>
+    <string name="character_name_label">Character name</string>
+    <string name="character_description_optional">Description (optional)</string>
+    <string name="character_name_counter">%1$d/50</string>
+    <string name="character_create_submit">Create character</string>
+    <string name="character_error_enter_name">Enter a character name</string>
+    <string name="character_description_title">Character description</string>
+    <string name="character_edit_content_desc">Edit character</string>
+    <string name="character_remove">Remove character %1$s</string>
+
+    <!-- Character sheet -->
+    <string name="counter_promise">Promise</string>
+    <string name="counter_milestone">Milestone</string>
+    <string name="counter_abandon">Abandon</string>
+    <string name="counter_improve">Improve</string>
+    <string name="counter_selected_desc">%1$s level %2$d selected (tap to unselect)</string>
+    <string name="counter_unselected_desc">%1$s level %2$d (tap to select)</string>
+    <string name="quintessence_title">Quintessence</string>
+    <string name="quintessence_empty">No quintessence yet</string>
+    <string name="quintessence_add">Add Quintessence</string>
+    <string name="quintessence_name">Quintessence name</string>
+    <string name="quintessence_description">Quintessence description</string>
+    <string name="quintessence_remove">Remove %1$s special quintessence</string>
+    <string name="backpack_title">Backpack</string>
+    <string name="backpack_add_tag">Add backpack tag</string>
+    <string name="story_tags_statuses_title">Story tags and statuses</string>
+    <string name="story_tags_statuses_empty">No story tags and statuses yet</string>
+    <string name="story_tag_add">Add story tag</string>
+    <string name="status_add">Add status</string>
+    <string name="status_name_label">Status name</string>
+    <string name="status_remove">Remove %1$s status</string>
+    <string name="status_level_selected">Status level %1$d selected</string>
+    <string name="tag_name_label">Tag name</string>
+    <string name="tag_remove">Remove tag %1$s (%2$s)</string>
+    <string name="tag_category_power">Power</string>
+    <string name="tag_category_weakness">Weakness</string>
+    <string name="tag_category_story">Story</string>
+    <string name="tag_category_backpack">Backpack</string>
+
+    <!-- Themes -->
+    <string name="theme_edit_fellowship">Edit fellowship theme</string>
+    <string name="theme_edit">Edit theme</string>
+    <string name="theme_name_label">Theme name</string>
+    <string name="theme_group_label">Group</string>
+    <string name="theme_group_placeholder">Theme group</string>
+    <string name="theme_might_label">Might</string>
+    <string name="might_origin">Origin</string>
+    <string name="might_adventure">Adventure</string>
+    <string name="might_greatness">Greatness</string>
+    <string name="theme_quest">Quest</string>
+    <string name="theme_power_tags">Power tags</string>
+    <string name="theme_add_power_tag">Add power tag</string>
+    <string name="theme_weakness_tags">Weakness tags</string>
+    <string name="theme_add_weakness_tag">Add weakness tag</string>
+    <string name="theme_special_improvements">Special improvements</string>
+    <string name="theme_add_improvement">Add special improvement</string>
+    <string name="theme_delete">Delete theme</string>
+    <string name="theme_save">Save theme</string>
+    <string name="theme_add">Add theme</string>
+    <string name="theme_edit_named">Edit %1$s theme</string>
+    <string name="theme_might_level">Theme might level %1$s</string>
+    <string name="themes_title">Themes</string>
+    <string name="improvement_name">Improvement name</string>
+    <string name="improvement_description">Improvement description</string>
+    <string name="improvement_remove">Remove %1$s improvement</string>
+    <string name="default_theme_name">New theme</string>
+    <string name="default_theme_group">New group</string>
+    <string name="default_theme_quest">New quest</string>
+    <string name="default_improvement_name">New improvement</string>
+    <string name="default_status_name">New status</string>
+    <string name="default_tag_name_power">New power tag</string>
+    <string name="default_tag_name_weakness">New weakness tag</string>
+    <string name="default_tag_name_story">New story tag</string>
+    <string name="default_tag_name_backpack">New backpack tag</string>
+
+    <!-- Profile -->
+    <string name="profile_active_campaigns">Active Campaigns (%1$d)</string>
+    <string name="profile_no_campaigns">No active campaigns found. Join or create a campaign to begin your adventure!</string>
+    <string name="profile_characters">Player Characters (%1$d)</string>
+    <string name="profile_no_characters">No player characters created yet. Build a new hero for your next journey!</string>
+    <string name="profile_edit">Edit Profile</string>
+    <string name="profile_avatar">User Avatar</string>
+    <string name="profile_choose_avatar">Choose Avatar:</string>
+    <string name="profile_default_name">Adventurer</string>
+    <string name="profile_display_name">Display name</string>
+    <string name="profile_username">Username: @%1$s</string>
+    <string name="profile_email">Email: %1$s</string>
+    <string name="profile_bio_title">Adventurer Bio</string>
+    <string name="profile_no_bio">No bio provided yet. Edit your profile to share your backstory and playstyle!</string>
+    <string name="profile_bio_label">Bio / Backstory</string>
+    <string name="profile_account_settings">Account Settings</string>
+    <string name="profile_change_password">Change Password</string>
+    <string name="profile_logout">Logout</string>
+    <string name="profile_password_unavailable">Password changes are not available yet</string>
+    <string name="profile_enter_display_name">Enter a display name</string>
+
+    <!-- Dice -->
+    <string name="dice_roll">Roll 2d6</string>
+    <string name="dice_reroll">Re-roll 2d6</string>
+    <string name="dice_title">2d6 Dice Roll</string>
+    <string name="dice_subtitle">Categorized tags, statuses, and modifiers</string>
+    <string name="dice_close_dialog">Close dialog</string>
+    <string name="dice_calculated_modifier">Calculated Modifier:</string>
+    <string name="dice_power_tags">Power Tags</string>
+    <string name="dice_no_power_tags">No power tags</string>
+    <string name="dice_weakness_tags">Weakness Tags</string>
+    <string name="dice_no_weakness_tags">No weakness tags</string>
+    <string name="dice_backpack_tags">Backpack Tags</string>
+    <string name="dice_no_backpack_tags">No backpack tags</string>
+    <string name="dice_story_tags">Story Tags</string>
+    <string name="dice_no_story_tags">No story tags</string>
+    <string name="dice_statuses">Statuses</string>
+    <string name="dice_no_statuses">No active statuses</string>
+    <string name="dice_might_difference">Might Level Difference (-6 to +6)</string>
+    <string name="dice_additional_modifier">Additional Modifier</string>
+    <string name="dice_burning_tag">Burning Tag</string>
+    <string name="dice_burn_for_three">Burn for +3</string>
+    <string name="dice_burnt">Burnt</string>
+    <string name="dice_burning_three">Burning +3</string>
+    <string name="dice_burn_three">+3 Burn</string>
+    <string name="dice_status_level">%1$s (Lvl %2$d)</string>
+    <string name="roll_success">Success</string>
+    <string name="roll_success_consequences">Success &amp; Consequences</string>
+    <string name="roll_consequences">Consequences</string>
+    <string name="dice_roll_total">Roll Total: %1$d  [%2$d + %3$d %4$s]</string>
+
+    <!-- Character sheet errors -->
+    <string name="character_error_not_found">Character not found</string>
+    <string name="character_error_load">Could not load the character</string>
+    <string name="character_error_save">Could not save changes</string>
+    <string name="character_error_add_tag">Could not add the tag</string>
+    <string name="character_error_read_image">Could not read the selected image</string>
+    <string name="character_error_image_picker">Could not open the image picker</string>
+    <string name="character_error_add_status">Could not add the status</string>
+    <string name="character_error_add_quintessence">Could not add quintessence</string>
+    <string name="character_error_remove_tag">Could not remove the tag</string>
+    <string name="character_error_remove_status">Could not remove the status</string>
+    <string name="character_error_remove_quintessence">Could not remove quintessence</string>
+    <string name="character_error_prepare_theme">Could not prepare the theme for editing</string>
+    <string name="character_error_add_theme">Could not add the theme</string>
+    <string name="character_error_fellowship_remove">The fellowship theme cannot be removed</string>
+    <string name="character_error_remove_theme">Could not remove the theme</string>
+    <string name="character_error_add_theme_tag">Could not add the theme tag</string>
+    <string name="character_error_remove_theme_tag">Could not remove the theme tag</string>
+    <string name="character_error_add_improvement">Could not add the improvement</string>
+    <string name="character_error_remove_improvement">Could not remove the improvement</string>
+
+    <!-- Export -->
+    <string name="export_character_success">Exported character JSON to %1$s</string>
+    <string name="export_fellowship_success">Exported fellowship themecard JSON to %1$s</string>
+    <string name="export_failed">Export failed: %1$s</string>
+
+    <!-- Months -->
+    <string name="month_jan">Jan</string>
+    <string name="month_feb">Feb</string>
+    <string name="month_mar">Mar</string>
+    <string name="month_apr">Apr</string>
+    <string name="month_may">May</string>
+    <string name="month_jun">Jun</string>
+    <string name="month_jul">Jul</string>
+    <string name="month_aug">Aug</string>
+    <string name="month_sep">Sep</string>
+    <string name="month_oct">Oct</string>
+    <string name="month_nov">Nov</string>
+    <string name="month_dec">Dec</string>
+</resources>

@@ -48,13 +48,9 @@ import com.example.myttrpgapp.domain.model.tags.TagState
 import com.example.myttrpgapp.domain.model.themes.Might
 import com.example.myttrpgapp.domain.model.themes.Theme
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.export
-import myttrpgapp.shared.generated.resources.options
-import myttrpgapp.shared.generated.resources.placeholder_image
-import myttrpgapp.shared.generated.resources.remove
-import myttrpgapp.shared.generated.resources.status
-import myttrpgapp.shared.generated.resources.tag
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -112,14 +108,14 @@ fun CharacterCard(
                     if (character.portrait != null) {
                         Image(
                             bitmap = character.portrait,
-                            contentDescription = "${character.name}'s portrait",
+                            contentDescription = stringResource(Res.string.character_portrait_of, character.name),
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
                     } else {
                         Image(
                             painter = painterResource(Res.drawable.placeholder_image),
-                            contentDescription = "${character.name}'s default portrait",
+                            contentDescription = stringResource(Res.string.character_default_portrait_of, character.name),
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(8.dp),
@@ -160,7 +156,7 @@ fun CharacterCard(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.options),
-                            contentDescription = "Options for ${character.name}",
+                            contentDescription = stringResource(Res.string.character_options_for, character.name),
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                         )
                     }
@@ -177,14 +173,14 @@ fun CharacterCard(
                             },
                             text = {
                                 Text(
-                                    text = "Export JSON",
+                                    text = stringResource(Res.string.character_export_json),
                                     style = MaterialTheme.typography.labelLarge
                                 )
                             },
                             leadingIcon = {
                                 Icon(
                                     painter = painterResource(Res.drawable.export),
-                                    contentDescription = "Export",
+                                    contentDescription = stringResource(Res.string.character_export),
                                     modifier = Modifier.size(18.dp),
                                 )
                             },
@@ -198,14 +194,14 @@ fun CharacterCard(
                             },
                             text = {
                                 Text(
-                                    text = "Export Fellowship Themecard",
+                                    text = stringResource(Res.string.character_export_fellowship),
                                     style = MaterialTheme.typography.labelLarge
                                 )
                             },
                             leadingIcon = {
                                 Icon(
                                     painter = painterResource(Res.drawable.export),
-                                    contentDescription = "Export fellowship",
+                                    contentDescription = stringResource(Res.string.character_export_fellowship_content_desc),
                                     modifier = Modifier.size(18.dp),
                                 )
                             },
@@ -218,7 +214,7 @@ fun CharacterCard(
                             },
                             text = {
                                 Text(
-                                    text = "Delete",
+                                    text = stringResource(Res.string.common_delete),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.error
                                 )
@@ -226,7 +222,7 @@ fun CharacterCard(
                             leadingIcon = {
                                 Icon(
                                     painter = painterResource(Res.drawable.remove),
-                                    contentDescription = "Delete",
+                                    contentDescription = stringResource(Res.string.common_delete),
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(18.dp),
                                 )

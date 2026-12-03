@@ -47,11 +47,9 @@ import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.presentation.characterSheet.CharacterSheetEvent
 import com.example.myttrpgapp.presentation.characterSheet.CharacterSheetUiState
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.burning
-import myttrpgapp.shared.generated.resources.play_icon
-import myttrpgapp.shared.generated.resources.remove
-import myttrpgapp.shared.generated.resources.status
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -122,12 +120,12 @@ fun DiceRollDialogContent(
             ) {
                 Column {
                     Text(
-                        text = "2d6 Dice Roll",
+                        text = stringResource(Res.string.dice_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Categorized tags, statuses, and modifiers",
+                        text = stringResource(Res.string.dice_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
@@ -136,7 +134,7 @@ fun DiceRollDialogContent(
                 IconButton(onClick = onDismissRequest) {
                     Icon(
                         painter = painterResource(Res.drawable.remove),
-                        contentDescription = "Close dialog",
+                        contentDescription = stringResource(Res.string.dice_close_dialog),
                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                 }
@@ -156,7 +154,7 @@ fun DiceRollDialogContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Calculated Modifier:",
+                        text = stringResource(Res.string.dice_calculated_modifier),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -172,14 +170,14 @@ fun DiceRollDialogContent(
             // Section 1: Power Tags (TagCategory.POWER)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Power Tags",
+                    text = stringResource(Res.string.dice_power_tags),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
 
                 if (powerTags.isEmpty()) {
                     Text(
-                        text = "No power tags",
+                        text = stringResource(Res.string.dice_no_power_tags),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -208,14 +206,14 @@ fun DiceRollDialogContent(
             // Section 2: Weakness Tags (TagCategory.WEAKNESS)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Weakness Tags",
+                    text = stringResource(Res.string.dice_weakness_tags),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.secondary
                 )
 
                 if (weaknessTags.isEmpty()) {
                     Text(
-                        text = "No weakness tags",
+                        text = stringResource(Res.string.dice_no_weakness_tags),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -244,14 +242,14 @@ fun DiceRollDialogContent(
             // Section 3: Backpack Tags (TagCategory.BACKPACK)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Backpack Tags",
+                    text = stringResource(Res.string.dice_backpack_tags),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
                 if (backpackTags.isEmpty()) {
                     Text(
-                        text = "No backpack tags",
+                        text = stringResource(Res.string.dice_no_backpack_tags),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -280,14 +278,14 @@ fun DiceRollDialogContent(
             // Section 4: Story Tags (TagCategory.STORY)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Story Tags",
+                    text = stringResource(Res.string.dice_story_tags),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
                 if (storyTags.isEmpty()) {
                     Text(
-                        text = "No story tags",
+                        text = stringResource(Res.string.dice_no_story_tags),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -316,14 +314,14 @@ fun DiceRollDialogContent(
             // Section 5: Statuses
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Statuses",
+                    text = stringResource(Res.string.dice_statuses),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.tertiary
                 )
 
                 if (statuses.isEmpty()) {
                     Text(
-                        text = "No active statuses",
+                        text = stringResource(Res.string.dice_no_statuses),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -353,7 +351,7 @@ fun DiceRollDialogContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Might Level Difference (-6 to +6)",
+                        text = stringResource(Res.string.dice_might_difference),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -411,7 +409,7 @@ fun DiceRollDialogContent(
             // Section 7: Additional Numeric Modifier
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Additional Modifier",
+                    text = stringResource(Res.string.dice_additional_modifier),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -458,7 +456,7 @@ fun DiceRollDialogContent(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(text = "Close")
+                    Text(text = stringResource(Res.string.common_close))
                 }
 
                 Button(
@@ -474,7 +472,8 @@ fun DiceRollDialogContent(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (uiState.rollOutcome == null) "Roll 2d6" else "Re-roll 2d6",
+                        text = if (uiState.rollOutcome == null) stringResource(Res.string.dice_roll)
+                        else stringResource(Res.string.dice_reroll),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -518,7 +517,7 @@ private fun DialogTagItem(
             if (isBurningState) {
                 Icon(
                     painter = painterResource(Res.drawable.burning),
-                    contentDescription = "Burning Tag",
+                    contentDescription = stringResource(Res.string.dice_burning_tag),
                     modifier = Modifier.size(14.dp),
                     tint = MaterialTheme.colorScheme.error
                 )
@@ -582,16 +581,16 @@ private fun DialogTagItem(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.burning),
-                            contentDescription = "Burn for +3",
+                            contentDescription = stringResource(Res.string.dice_burn_for_three),
                             modifier = Modifier.size(12.dp),
                             tint = if (isBurningState) Color.White else MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = when {
-                                isBurned -> "Burnt"
-                                isBurning -> "Burning +3"
-                                else -> "+3 Burn"
+                                isBurned -> stringResource(Res.string.dice_burnt)
+                                isBurning -> stringResource(Res.string.dice_burning_three)
+                                else -> stringResource(Res.string.dice_burn_three)
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isBurningState) Color.White else MaterialTheme.colorScheme.error
@@ -638,7 +637,7 @@ private fun DialogStatusItem(
             )
 
             Text(
-                text = "${status.name} (Lvl $statusLevel)",
+                text = stringResource(Res.string.dice_status_level, status.name, statusLevel),
                 style = MaterialTheme.typography.labelMedium.copy(
                     textDecoration = if (isScratched) TextDecoration.LineThrough else TextDecoration.None
                 ),

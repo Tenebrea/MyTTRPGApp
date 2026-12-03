@@ -4,6 +4,10 @@ import com.example.myttrpgapp.data.repository.toAppException
 import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.presentation.common.CharacterCreateEffect
 import com.example.myttrpgapp.presentation.common.MviViewModel
+import com.example.myttrpgapp.presentation.common.localizedUserMessage
+import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.character_error_enter_name
+import org.jetbrains.compose.resources.getString
 
 class CharacterCreateViewModel(
     private val characterRepository: CharacterRepository,
@@ -33,7 +37,10 @@ class CharacterCreateViewModel(
 
         val name = snapshot.name.trim()
         if (name.isEmpty()) {
-            setState { copy(errorMessage = "Enter a character name") }
+            launch {
+                val message = getString(Res.string.character_error_enter_name)
+                setState { copy(errorMessage = message) }
+            }
             return
         }
 
@@ -42,8 +49,9 @@ class CharacterCreateViewModel(
             characterRepository.createCharacter(name = name, description = snapshot.description.trim())
                 .onSuccess { id -> sendEffect(CharacterCreateEffect.NavigateToCharacter(id)) }
                 .onFailure { error ->
+                    val message = error.toAppException().localizedUserMessage()
                     setState {
-                        copy(isSaving = false, errorMessage = error.toAppException().userMessage)
+                        copy(isSaving = false, errorMessage = message)
                     }
                 }
         }

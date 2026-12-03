@@ -1,11 +1,17 @@
 package com.example.myttrpgapp.presentation.campaigns.campaignManager
 
+import com.example.myttrpgapp.data.repository.toAppException
 import com.example.myttrpgapp.domain.error.AppException
 import com.example.myttrpgapp.domain.model.campaign.Campaign
 import com.example.myttrpgapp.domain.repository.CampaignRepository
 import com.example.myttrpgapp.presentation.common.CampaignEffect
 import com.example.myttrpgapp.presentation.common.MviViewModel
+import com.example.myttrpgapp.presentation.common.localizedUserMessage
 import kotlinx.datetime.LocalDate
+import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.campaign_error_name_required
+import myttrpgapp.shared.generated.resources.campaign_error_not_found
+import org.jetbrains.compose.resources.getString
 
 class CampaignViewModel(
     private val campaignRepository: CampaignRepository,
@@ -25,9 +31,15 @@ class CampaignViewModel(
         campaignRepository.getCampaign(campaignId)
             .onSuccess { campaign ->
                 if (campaign != null) setState { copy(campaign = campaign, isLoading = false) }
-                else setState { copy(isLoading = false, errorMessage = "Campaign not found") }
+                else {
+                    val message = getString(Res.string.campaign_error_not_found)
+                    setState { copy(isLoading = false, errorMessage = message) }
+                }
             }
-            .onFailure { error -> setState { copy(isLoading = false, errorMessage = error.message) } }
+            .onFailure { error ->
+                val message = error.toAppException().localizedUserMessage()
+                setState { copy(isLoading = false, errorMessage = message) }
+            }
     }
 
     override fun onEvent(intent: CampaignScreenEvents) {
@@ -70,7 +82,10 @@ class CampaignViewModel(
     private fun save() {
         val campaign = currentState.campaign
         if (campaign.name.isBlank()) {
-            setState { copy(isInputError = true, errorMessage = "Campaign name is required") }
+            launch {
+                val message = getString(Res.string.campaign_error_name_required)
+                setState { copy(isInputError = true, errorMessage = message) }
+            }
             return
         }
         setState { copy(isLoading = true, isInputError = false, isNetworkError = false) }
@@ -105,12 +120,15 @@ class CampaignViewModel(
     }
 
     private fun handleError(error: Throwable) {
-        setState {
-            copy(
-                isLoading = false,
-                isNetworkError = error is AppException.Network,
-                errorMessage = error.message ?: "Something went wrong",
-            )
+        launch {
+            val message = error.toAppException().localizedUserMessage()
+            setState {
+                copy(
+                    isLoading = false,
+                    isNetworkError = error is AppException.Network,
+                    errorMessage = message,
+                )
+            }
         }
     }
 }

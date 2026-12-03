@@ -35,9 +35,11 @@ import com.example.myttrpgapp.domain.model.campaign.Campaign
 import com.example.myttrpgapp.domain.model.campaign.CampaignStatus
 import com.example.myttrpgapp.presentation.campaigns.campaignManager.CampaignScreenEvents
 import com.example.myttrpgapp.presentation.campaigns.campaignManager.CampaignScreenUiState
+import com.example.myttrpgapp.presentation.common.campaignStatusLabel
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.play_icon
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -62,7 +64,7 @@ fun CampaignScreenEditContent(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = "Campaign Information",
+                text = stringResource(Res.string.campaign_info_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -71,8 +73,8 @@ fun CampaignScreenEditContent(
             OutlinedTextField(
                 value = campaign.name,
                 onValueChange = { onEvent(CampaignScreenEvents.UpdateName(it)) },
-                label = { Text("Campaign Name") },
-                placeholder = { Text("Enter campaign title...") },
+                label = { Text(stringResource(Res.string.campaign_name_label)) },
+                placeholder = { Text(stringResource(Res.string.campaign_name_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 isError = uiState.isInputError && campaign.name.isBlank()
@@ -82,8 +84,8 @@ fun CampaignScreenEditContent(
             OutlinedTextField(
                 value = campaign.description,
                 onValueChange = { onEvent(CampaignScreenEvents.UpdateDescription(it)) },
-                label = { Text("Description") },
-                placeholder = { Text("Describe the setting, lore, and story hook...") },
+                label = { Text(stringResource(Res.string.common_description)) },
+                placeholder = { Text(stringResource(Res.string.campaign_description_placeholder)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp),
@@ -95,8 +97,8 @@ fun CampaignScreenEditContent(
             OutlinedTextField(
                 value = campaign.startDate?.toString() ?: "",
                 onValueChange = { onEvent(CampaignScreenEvents.UpdateStartDate(it)) },
-                label = { Text("Start Date (YYYY-MM-DD)") },
-                placeholder = { Text("e.g. 2025-06-01") },
+                label = { Text(stringResource(Res.string.campaign_start_date_label)) },
+                placeholder = { Text(stringResource(Res.string.campaign_start_date_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -112,7 +114,7 @@ fun CampaignScreenEditContent(
                         val maxCount = it.toIntOrNull() ?: 1
                         onEvent(CampaignScreenEvents.UpdateMaxPlayerCount(maxCount))
                     },
-                    label = { Text("Max Players") },
+                    label = { Text(stringResource(Res.string.campaign_max_players)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f),
                     singleLine = true
@@ -124,7 +126,7 @@ fun CampaignScreenEditContent(
                         val priceVal = it.toIntOrNull() ?: 0
                         onEvent(CampaignScreenEvents.UpdatePrice(priceVal))
                     },
-                    label = { Text("Price ($ / session)") },
+                    label = { Text(stringResource(Res.string.campaign_price_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f),
                     singleLine = true
@@ -134,7 +136,7 @@ fun CampaignScreenEditContent(
             // Status Selector
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Campaign Status",
+                    text = stringResource(Res.string.campaign_status_label),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -148,10 +150,7 @@ fun CampaignScreenEditContent(
                             selected = campaign.status == status,
                             onClick = { onEvent(CampaignScreenEvents.UpdateStatus(status)) },
                             label = {
-                                Text(
-                                    text = status.name.replace("_", " ").lowercase()
-                                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
-                                )
+                                Text(text = campaignStatusLabel(status))
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -174,7 +173,7 @@ fun CampaignScreenEditContent(
                     onClick = { onEvent(CampaignScreenEvents.CancelEdit) },
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.common_cancel))
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Button(
@@ -188,7 +187,7 @@ fun CampaignScreenEditContent(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Save Changes")
+                    Text(stringResource(Res.string.campaign_save_changes))
                 }
             }
         }

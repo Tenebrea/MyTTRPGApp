@@ -51,6 +51,7 @@ import com.example.myttrpgapp.presentation.profile.ProfileRoute
 import com.example.myttrpgapp.presentation.profile.ProfileViewModel
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 private val topLevelDestinations = listOf(
@@ -139,11 +140,11 @@ fun AppNavHost(
                             icon = {
                                 Icon(
                                     painter = painterResource(tab.icon),
-                                    contentDescription = tab.name,
+                                    contentDescription = stringResource(tab.label),
                                     modifier = Modifier.padding(vertical = 4.dp).size(24.dp),
                                 )
                             },
-                            label = { Text(tab.name.lowercase().replaceFirstChar { it.titlecase() }) },
+                            label = { Text(stringResource(tab.label)) },
                             alwaysShowLabel = true,
                         )
                     }

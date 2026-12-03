@@ -13,9 +13,13 @@ import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.presentation.common.CharacterSheetEffect
 import com.example.myttrpgapp.presentation.common.MviViewModel
+import com.example.myttrpgapp.presentation.common.defaultTagName
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlin.random.Random
+import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.*
+import org.jetbrains.compose.resources.getString
 
 class CharacterSheetViewModel(
     private val characterRepository: CharacterRepository,
@@ -32,9 +36,19 @@ class CharacterSheetViewModel(
             characterRepository.getCharacter(id)
                 .onSuccess { character ->
                     if (character != null) setState { copy(character = character) }
-                    else sendEffect(CharacterSheetEffect.ShowMessage("Character not found"))
+                    else sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_not_found),
+                        ),
+                    )
                 }
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not load the character")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_load),
+                        ),
+                    )
+                }
         }
     }
 
@@ -380,14 +394,20 @@ class CharacterSheetViewModel(
                         if (refreshed != null) setState { copy(character = refreshed) }
                     }
                 }
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not save changes")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_save),
+                        ),
+                    )
+                }
         }
     }
 
     private fun addTag(category: TagCategory) {
         val characterId = currentState.character.id
-        val name = "New ${category.name.lowercase()} tag"
         launch {
+            val name = defaultTagName(category)
             characterRepository.addTag(characterId, name, category)
                 .onSuccess { id ->
                     val tag = Tag(id, name, TagState.UNSELECTED, category)
@@ -408,7 +428,13 @@ class CharacterSheetViewModel(
                         )
                     }
                 }
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not add the tag")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_add_tag),
+                        ),
+                    )
+                }
         }
     }
 
@@ -425,7 +451,11 @@ class CharacterSheetViewModel(
                     val dataUrl = runCatching { encodeCharacterImage(picked.bytes) }.getOrNull()
                     val bitmap = dataUrl?.let { decodeCharacterImage(it) }
                     if (dataUrl == null || bitmap == null) {
-                        sendEffect(CharacterSheetEffect.ShowMessage("Could not read the selected image"))
+                        sendEffect(
+                            CharacterSheetEffect.ShowMessage(
+                                getString(Res.string.character_error_read_image),
+                            ),
+                        )
                         return@onSuccess
                     }
 
@@ -439,7 +469,11 @@ class CharacterSheetViewModel(
                     }
                 }
                 .onFailure {
-                    sendEffect(CharacterSheetEffect.ShowMessage("Could not open the image picker"))
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_image_picker),
+                        ),
+                    )
                 }
         }
     }
@@ -447,14 +481,15 @@ class CharacterSheetViewModel(
     private fun addStatus() {
         val characterId = currentState.character.id
         launch {
-            characterRepository.addStatus(characterId, "New status")
+            val name = getString(Res.string.default_status_name)
+            characterRepository.addStatus(characterId, name)
                 .onSuccess { id ->
                     setState {
                         copy(
                             character = character.copy(
                                 status = character.status + Status(
                                     id,
-                                    "New status",
+                                    name,
                                     TagState.UNSELECTED,
                                     emptyList(),
                                 ),
@@ -462,7 +497,13 @@ class CharacterSheetViewModel(
                         )
                     }
                 }
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not add the status")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_add_status),
+                        ),
+                    )
+                }
         }
     }
 
@@ -479,7 +520,13 @@ class CharacterSheetViewModel(
                         )
                     }
                 }
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not add quintessence")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_add_quintessence),
+                        ),
+                    )
+                }
         }
     }
 
@@ -495,7 +542,13 @@ class CharacterSheetViewModel(
         }
         launch {
             characterRepository.removeTag(tag)
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove the tag")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_remove_tag),
+                        ),
+                    )
+                }
         }
     }
 
@@ -506,7 +559,13 @@ class CharacterSheetViewModel(
         }
         launch {
             characterRepository.removeStatus(status)
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove the status")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_remove_status),
+                        ),
+                    )
+                }
         }
     }
 
@@ -521,7 +580,13 @@ class CharacterSheetViewModel(
         }
         launch {
             characterRepository.removeQuintessence(quintessence)
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove quintessence")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_remove_quintessence),
+                        ),
+                    )
+                }
         }
     }
 
@@ -560,17 +625,21 @@ class CharacterSheetViewModel(
                     }
                 }
                 .onFailure {
-                    sendEffect(CharacterSheetEffect.ShowMessage("Could not prepare the theme for editing"))
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_prepare_theme),
+                        ),
+                    )
                 }
         }
     }
 
     private fun addTheme() {
         val characterId = currentState.character.id
-        val name = "New theme"
-        val group = "New group"
-        val quest = "New quest"
         launch {
+            val name = getString(Res.string.default_theme_name)
+            val group = getString(Res.string.default_theme_group)
+            val quest = getString(Res.string.default_theme_quest)
             characterRepository.addTheme(characterId, name, group, quest)
                 .onSuccess { id ->
                     val theme = Theme(
@@ -594,14 +663,26 @@ class CharacterSheetViewModel(
                         )
                     }
                 }
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not add the theme")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_add_theme),
+                        ),
+                    )
+                }
         }
     }
 
     private fun removeTheme(themeId: Int) {
         val theme = currentState.allThemes.firstOrNull { it.id == themeId } ?: return
         if (themeId == currentState.character.fellowshipTheme.id) {
-            sendEffect(CharacterSheetEffect.ShowMessage("The fellowship theme cannot be removed"))
+            launch {
+                sendEffect(
+                    CharacterSheetEffect.ShowMessage(
+                        getString(Res.string.character_error_fellowship_remove),
+                    ),
+                )
+            }
             return
         }
 
@@ -614,13 +695,19 @@ class CharacterSheetViewModel(
         }
         launch {
             characterRepository.removeTheme(theme)
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove the theme")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_remove_theme),
+                        ),
+                    )
+                }
         }
     }
 
     private fun addThemeTag(themeId: Int, category: TagCategory) {
-        val name = "New ${category.name.lowercase()} tag"
         launch {
+            val name = defaultTagName(category)
             val result = if (category == TagCategory.POWER) {
                 characterRepository.addPowerTag(themeId, name)
             } else {
@@ -638,7 +725,11 @@ class CharacterSheetViewModel(
                     },
                 )
             }.onFailure {
-                sendEffect(CharacterSheetEffect.ShowMessage("Could not add the theme tag"))
+                sendEffect(
+                    CharacterSheetEffect.ShowMessage(
+                        getString(Res.string.character_error_add_theme_tag),
+                    ),
+                )
             }
         }
     }
@@ -656,13 +747,19 @@ class CharacterSheetViewModel(
         )
         launch {
             characterRepository.removeTagFromTheme(tag)
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove the theme tag")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_remove_theme_tag),
+                        ),
+                    )
+                }
         }
     }
 
     private fun addThemeImprovement(themeId: Int) {
-        val name = "New improvement"
         launch {
+            val name = getString(Res.string.default_improvement_name)
             characterRepository.addSpecialImprovement(themeId, name, "")
                 .onSuccess { id ->
                     val improvement = SpecialImprovement(id, name, "")
@@ -672,7 +769,13 @@ class CharacterSheetViewModel(
                         },
                     )
                 }
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not add the improvement")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_add_improvement),
+                        ),
+                    )
+                }
         }
     }
 
@@ -687,7 +790,13 @@ class CharacterSheetViewModel(
         )
         launch {
             characterRepository.removeImprovement(improvement.id)
-                .onFailure { sendEffect(CharacterSheetEffect.ShowMessage("Could not remove the improvement")) }
+                .onFailure {
+                    sendEffect(
+                        CharacterSheetEffect.ShowMessage(
+                            getString(Res.string.character_error_remove_improvement),
+                        ),
+                    )
+                }
         }
     }
 

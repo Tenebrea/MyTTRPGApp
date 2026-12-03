@@ -26,8 +26,9 @@ import com.example.myttrpgapp.domain.model.tags.Tag
 import com.example.myttrpgapp.domain.model.tags.TagCategory
 import com.example.myttrpgapp.domain.model.tags.TagState
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.burning
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TagComposable(
@@ -77,7 +78,7 @@ fun TagComposable(
                     }
                     Image(
                         painter = painterResource(Res.drawable.burning),
-                        contentDescription = "Burning Tag",
+                        contentDescription = stringResource(Res.string.dice_burning_tag),
                         modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp).height(lineHeightDp)
                     )
                 }

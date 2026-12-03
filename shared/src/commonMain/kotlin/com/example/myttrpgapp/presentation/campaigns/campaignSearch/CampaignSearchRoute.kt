@@ -49,9 +49,9 @@ import com.example.myttrpgapp.domain.model.campaign.Campaign
 import com.example.myttrpgapp.domain.model.campaign.CampaignStatus
 import com.example.myttrpgapp.presentation.campaigns.common.CampaignComposable
 import kotlinx.datetime.LocalDate
-import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.campaigns
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -80,14 +80,14 @@ fun CampaignSearchRoute(
                         .padding(bottom = 8.dp)
                 ) {
                     Text(
-                        text = "Explore Campaigns",
+                        text = stringResource(Res.string.campaign_search_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Find tabletop RPG games to join or browse active adventures",
+                        text = stringResource(Res.string.campaign_search_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -111,14 +111,14 @@ fun CampaignSearchRoute(
                             modifier = Modifier.weight(1f),
                             placeholder = {
                                 Text(
-                                    text = "Search campaigns, GMs...",
+                                    text = stringResource(Res.string.campaign_search_placeholder),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             },
                             leadingIcon = {
                                 Icon(
                                     painter = painterResource(Res.drawable.campaigns),
-                                    contentDescription = "Search",
+                                    contentDescription = stringResource(Res.string.common_search),
                                     modifier = Modifier.size(20.dp),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
@@ -159,7 +159,7 @@ fun CampaignSearchRoute(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "⚙ Filters",
+                                    text = stringResource(Res.string.campaign_search_filters),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = if (uiState.filtersVisible || uiState.filterToggles.isNotEmpty()) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
@@ -201,7 +201,7 @@ fun CampaignSearchRoute(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "Filter by",
+                                    text = stringResource(Res.string.campaign_search_filter_by),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -212,8 +212,9 @@ fun CampaignSearchRoute(
                                     CampaignFilter.entries.forEach { filter ->
                                         val isSelected = uiState.filterToggles.contains(filter)
                                         val filterLabel = when (filter) {
-                                            CampaignFilter.FREE -> "Free Sessions"
-                                            CampaignFilter.LOOKING_FOR_PLAYERS -> "Looking for Players"
+                                            CampaignFilter.FREE -> stringResource(Res.string.campaign_filter_free)
+                                            CampaignFilter.LOOKING_FOR_PLAYERS ->
+                                                stringResource(Res.string.campaign_filter_looking_for_players)
                                         }
 
                                         FilterChip(
@@ -244,7 +245,7 @@ fun CampaignSearchRoute(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${uiState.campaigns.size} ${if (uiState.campaigns.size == 1) "Campaign" else "Campaigns"} Available",
+                        text = stringResource(Res.string.campaign_search_count, uiState.campaigns.size),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -259,7 +260,7 @@ fun CampaignSearchRoute(
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "Clear All",
+                                text = stringResource(Res.string.campaign_search_clear_all),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -293,14 +294,14 @@ fun CampaignSearchRoute(
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "No Campaigns Found",
+                                text = stringResource(Res.string.campaign_search_empty_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Try adjusting your search keywords or active filters to find available games.",
+                                text = stringResource(Res.string.campaign_search_empty_body),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -313,7 +314,7 @@ fun CampaignSearchRoute(
                                 },
                                 shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text(text = "Reset Search & Filters")
+                                Text(text = stringResource(Res.string.campaign_search_reset))
                             }
                         }
                     }

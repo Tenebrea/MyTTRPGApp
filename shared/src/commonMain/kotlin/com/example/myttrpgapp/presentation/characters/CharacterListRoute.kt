@@ -47,10 +47,9 @@ import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.presentation.characters.common.CharacterCard
 import androidx.compose.foundation.isSystemInDarkTheme
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.add
-import myttrpgapp.shared.generated.resources.character_sheet_dark_theme
-import myttrpgapp.shared.generated.resources.character_sheet_light_theme
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CharacterListRoute(
@@ -82,11 +81,11 @@ fun CharacterListRoute(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.add),
-                        contentDescription = "Create character",
+                        contentDescription = stringResource(Res.string.character_create_content_desc),
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "New Character",
+                        text = stringResource(Res.string.character_new),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -111,7 +110,7 @@ fun CharacterListRoute(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Loading characters...",
+                            text = stringResource(Res.string.character_loading),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                         )
@@ -150,13 +149,13 @@ fun CharacterListRoute(
                                     modifier = Modifier.size(72.dp)
                                 )
                                 Text(
-                                    text = "No Characters Yet",
+                                    text = stringResource(Res.string.character_empty_title),
                                     style = MaterialTheme.typography.headlineMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
-                                    text = "Begin your legend by creating your first character sheet. Track your themes, power tags, and statuses in one place.",
+                                    text = stringResource(Res.string.character_empty_body),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                                     textAlign = TextAlign.Center
@@ -179,7 +178,7 @@ fun CharacterListRoute(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
-                                            text = "Create Character",
+                                            text = stringResource(Res.string.character_create),
                                             style = MaterialTheme.typography.labelLarge
                                         )
                                     }
@@ -211,12 +210,12 @@ fun CharacterListRoute(
                             ) {
                                 Column {
                                     Text(
-                                        text = "Character Roster",
+                                        text = stringResource(Res.string.character_roster),
                                         style = MaterialTheme.typography.displaySmall,
                                         color = MaterialTheme.colorScheme.onBackground
                                     )
                                     Text(
-                                        text = "${uiState.characters.size} adventurer${if (uiState.characters.size == 1) "" else "s"} ready",
+                                        text = stringResource(Res.string.character_ready_count, uiState.characters.size),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                                     )

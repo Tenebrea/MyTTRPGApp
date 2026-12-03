@@ -31,9 +31,9 @@ import com.example.myttrpgapp.domain.model.themes.Might
 import com.example.myttrpgapp.domain.model.themes.Theme
 import com.example.myttrpgapp.presentation.util.toImageBitmap
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.placeholder_image
-import myttrpgapp.shared.generated.resources.remove
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun GmCharacterChip(
@@ -63,7 +63,7 @@ fun GmCharacterChip(
         ) {
             Image(
                 bitmap = portraitBitmap,
-                contentDescription = "Portrait of ${character.name}",
+                contentDescription = stringResource(Res.string.character_portrait_of, character.name),
                 modifier = Modifier
                     .size(20.dp)
                     .clip(CircleShape)
@@ -77,7 +77,7 @@ fun GmCharacterChip(
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 painter = painterResource(Res.drawable.remove),
-                contentDescription = "Remove character ${character.name}",
+                contentDescription = stringResource(Res.string.character_remove, character.name),
                 modifier = Modifier
                     .size(14.dp)
                     .clickable { onRemove() },

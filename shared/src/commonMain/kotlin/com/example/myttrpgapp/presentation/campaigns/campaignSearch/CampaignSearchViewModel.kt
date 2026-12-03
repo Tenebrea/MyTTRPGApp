@@ -5,6 +5,12 @@ import com.example.myttrpgapp.domain.model.campaign.CampaignStatus
 import com.example.myttrpgapp.domain.repository.CampaignRepository
 import com.example.myttrpgapp.presentation.common.CampaignSearchEffect
 import com.example.myttrpgapp.presentation.common.MviViewModel
+import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.campaign_search_application_sent
+import myttrpgapp.shared.generated.resources.campaign_search_error_apply
+import myttrpgapp.shared.generated.resources.campaign_search_error_favorites
+import myttrpgapp.shared.generated.resources.campaign_search_error_load
+import org.jetbrains.compose.resources.getString
 
 class CampaignSearchViewModel(
     private val campaignRepository: CampaignRepository,
@@ -56,7 +62,11 @@ class CampaignSearchViewModel(
                 launch {
                     campaignRepository.toggleFavorite(intent.campaign.id, favorite)
                         .onFailure {
-                            sendEffect(CampaignSearchEffect.ShowMessage("Could not update favorites"))
+                            sendEffect(
+                                CampaignSearchEffect.ShowMessage(
+                                    getString(Res.string.campaign_search_error_favorites),
+                                ),
+                            )
                         }
                 }
             }
@@ -71,7 +81,11 @@ class CampaignSearchViewModel(
                 setState { copy(campaigns = filtered) }
             }
             .onFailure {
-                sendEffect(CampaignSearchEffect.ShowMessage("Could not load campaigns"))
+                sendEffect(
+                    CampaignSearchEffect.ShowMessage(
+                        getString(Res.string.campaign_search_error_load),
+                    ),
+                )
             }
     }
 
@@ -89,8 +103,20 @@ class CampaignSearchViewModel(
     private fun apply(campaignId: Int) {
         launch {
             campaignRepository.joinCampaign(campaignId)
-                .onSuccess { sendEffect(CampaignSearchEffect.ShowMessage("Application sent")) }
-                .onFailure { sendEffect(CampaignSearchEffect.ShowMessage("Could not apply to this campaign")) }
+                .onSuccess {
+                    sendEffect(
+                        CampaignSearchEffect.ShowMessage(
+                            getString(Res.string.campaign_search_application_sent),
+                        ),
+                    )
+                }
+                .onFailure {
+                    sendEffect(
+                        CampaignSearchEffect.ShowMessage(
+                            getString(Res.string.campaign_search_error_apply),
+                        ),
+                    )
+                }
         }
     }
 }

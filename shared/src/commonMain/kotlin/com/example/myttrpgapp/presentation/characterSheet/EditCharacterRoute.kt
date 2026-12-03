@@ -43,14 +43,9 @@ import com.example.myttrpgapp.presentation.characterSheet.common.themeColumns
 import com.example.myttrpgapp.presentation.characterSheet.common.themeItemWidth
 import com.example.myttrpgapp.presentation.util.toImageBitmap
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.add
-import myttrpgapp.shared.generated.resources.edit
-import myttrpgapp.shared.generated.resources.placeholder_image
-import myttrpgapp.shared.generated.resources.play_icon
-import myttrpgapp.shared.generated.resources.remove
-import myttrpgapp.shared.generated.resources.status
-import myttrpgapp.shared.generated.resources.tag
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun EditCharacterRoute(
@@ -82,7 +77,7 @@ fun EditCharacterRoute(
         ) {
             Image(
                 bitmap = imageBitmap,
-                contentDescription = "Portrait of ${uiState.character.name}",
+                contentDescription = stringResource(Res.string.character_portrait_of, uiState.character.name),
                 modifier = Modifier
                     .size(64.dp)
                     .clickable { onEvent(CharacterSheetEvent.OnCharacterPortraitChange) }
@@ -96,13 +91,13 @@ fun EditCharacterRoute(
                     value = uiState.character.name,
                     onValueChange = { onEvent(CharacterSheetEvent.OnCharacterNameChange(it)) },
                     maxLines = 1,
-                    placeholder = { Text(text = "Character name") },
+                    placeholder = { Text(text = stringResource(Res.string.character_name_label)) },
                     modifier = Modifier
                 )
                 Counter(
                     count = uiState.character.promise,
                     maxCount = 5,
-                    name = "Promise",
+                    name = stringResource(Res.string.counter_promise),
                     modifier = Modifier,
                     onClick = {
                         onEvent(
@@ -120,7 +115,7 @@ fun EditCharacterRoute(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.play_icon),
-                    contentDescription = "Edit character"
+                    contentDescription = stringResource(Res.string.character_edit_content_desc)
                 )
             }
         }
@@ -133,7 +128,7 @@ fun EditCharacterRoute(
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "Character description",
+                    text = stringResource(Res.string.character_description_title),
                     style = MaterialTheme.typography.displaySmall,
                 )
                 TextField(
@@ -156,7 +151,7 @@ fun EditCharacterRoute(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Quintessence",
+                        text = stringResource(Res.string.quintessence_title),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     IconButton(
@@ -164,7 +159,7 @@ fun EditCharacterRoute(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.add),
-                            contentDescription = "Add Quintessence"
+                            contentDescription = stringResource(Res.string.quintessence_add)
                         )
                     }
                 }
@@ -186,7 +181,7 @@ fun EditCharacterRoute(
                                 },
                                 maxLines = 1,
                                 modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text(text = "Quintessence name") }
+                                placeholder = { Text(text = stringResource(Res.string.quintessence_name)) }
                             )
                             TextField(
                                 value = quintessence.description,
@@ -199,7 +194,7 @@ fun EditCharacterRoute(
                                     )
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text(text = "Quintessence description") }
+                                placeholder = { Text(text = stringResource(Res.string.quintessence_description)) }
                             )
                         }
                         IconButton(
@@ -213,7 +208,7 @@ fun EditCharacterRoute(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.remove),
-                                contentDescription = "Remove ${quintessence.name} special quintessence"
+                                contentDescription = stringResource(Res.string.quintessence_remove, quintessence.name)
                             )
                         }
                     }
@@ -284,7 +279,7 @@ fun EditCharacterRoute(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.edit),
-                    contentDescription = "Edit fellowship theme"
+                    contentDescription = stringResource(Res.string.theme_edit_fellowship)
                 )
             }
         }
@@ -297,14 +292,14 @@ fun EditCharacterRoute(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Themes",
+                text = stringResource(Res.string.themes_title),
                 style = MaterialTheme.typography.displaySmall,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { onEvent(CharacterSheetEvent.OnAddThemeClick) }) {
                 Icon(
                     painter = painterResource(Res.drawable.add),
-                    contentDescription = "Add theme",
+                    contentDescription = stringResource(Res.string.theme_add),
                 )
             }
         }
@@ -382,7 +377,7 @@ fun EditCharacterRoute(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.edit),
-                                contentDescription = "Edit ${theme.name} theme"
+                                contentDescription = stringResource(Res.string.theme_edit_named, theme.name)
                             )
                         }
                     }
@@ -402,7 +397,7 @@ fun EditCharacterRoute(
             ) {
                 Row{
                     Text(
-                        text = "Backpack",
+                        text = stringResource(Res.string.backpack_title),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     IconButton(
@@ -410,7 +405,7 @@ fun EditCharacterRoute(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.add),
-                            contentDescription = "Add backpack tag"
+                            contentDescription = stringResource(Res.string.backpack_add_tag)
                         )
                     }
                 }
@@ -454,7 +449,7 @@ fun EditCharacterRoute(
             ) {
                 Row{
                     Text(
-                        text = "Story tags and statuses",
+                        text = stringResource(Res.string.story_tags_statuses_title),
                         style = MaterialTheme.typography.displaySmall,
                         modifier = Modifier.weight(1f)
                     )
@@ -464,7 +459,7 @@ fun EditCharacterRoute(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.tag),
-                            contentDescription = "Add story tag"
+                            contentDescription = stringResource(Res.string.story_tag_add)
                         )
                     }
                     IconButton(
@@ -472,14 +467,14 @@ fun EditCharacterRoute(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.status),
-                            contentDescription = "Add status"
+                            contentDescription = stringResource(Res.string.status_add)
                         )
                     }
                 }
 
                 if (uiState.character.storyTags.isEmpty() && uiState.character.status.isEmpty()) {
                     Text(
-                        text = "No story tags and statuses yet",
+                        text = stringResource(Res.string.story_tags_statuses_empty),
                         modifier = Modifier.padding(8.dp)
                     )
                 } else {

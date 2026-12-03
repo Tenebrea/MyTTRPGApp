@@ -9,7 +9,12 @@ import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.domain.repository.UserRepository
 import com.example.myttrpgapp.presentation.common.MviViewModel
 import com.example.myttrpgapp.presentation.common.ProfileEffect
+import com.example.myttrpgapp.presentation.common.localizedUserMessage
 import kotlinx.coroutines.flow.combine
+import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.profile_enter_display_name
+import myttrpgapp.shared.generated.resources.profile_password_unavailable
+import org.jetbrains.compose.resources.getString
 
 class ProfileViewModel(
     private val userRepository: UserRepository,
@@ -43,7 +48,8 @@ class ProfileViewModel(
             characterRepository.refresh()
             campaignRepository.refresh()
             userRepository.refresh().onFailure { error ->
-                setState { copy(errorMessage = error.toAppException().userMessage) }
+                val message = error.toAppException().localizedUserMessage()
+                setState { copy(errorMessage = message) }
             }
             setState { copy(isLoading = false) }
         }
@@ -82,7 +88,9 @@ class ProfileViewModel(
                 sendEffect(ProfileEffect.NavigateToCharacter(intent.character.id))
 
             ProfileEvent.OnChangePasswordClick ->
-                sendEffect(ProfileEffect.ShowMessage("Password changes are not available yet"))
+                launch {
+                    sendEffect(ProfileEffect.ShowMessage(getString(Res.string.profile_password_unavailable)))
+                }
 
             ProfileEvent.OnLogoutClick -> logout()
         }
@@ -112,7 +120,10 @@ class ProfileViewModel(
 
         val name = snapshot.editName.trim()
         if (name.isEmpty()) {
-            setState { copy(errorMessage = "Enter a display name") }
+            launch {
+                val message = getString(Res.string.profile_enter_display_name)
+                setState { copy(errorMessage = message) }
+            }
             return
         }
 
@@ -146,11 +157,12 @@ class ProfileViewModel(
                     )
                 }
             }.onFailure { error ->
+                val message = error.toAppException().localizedUserMessage()
                 setState {
                     copy(
                         isSaving = false,
                         draftAvatar = selectedAvatar,
-                        errorMessage = error.toAppException().userMessage,
+                        errorMessage = message,
                     )
                 }
             }

@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,13 +43,13 @@ import com.example.myttrpgapp.domain.model.tags.TagCategory
 import com.example.myttrpgapp.domain.model.tags.TagState
 import com.example.myttrpgapp.domain.model.themes.Might
 import com.example.myttrpgapp.domain.model.themes.Theme
+import com.example.myttrpgapp.presentation.common.campaignStatusLabel
+import com.example.myttrpgapp.presentation.common.shortName
 import com.example.myttrpgapp.presentation.util.toImageBitmap
 import kotlinx.datetime.LocalDate
-import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.campaigns
-import myttrpgapp.shared.generated.resources.placeholder_image
-import myttrpgapp.shared.generated.resources.profile
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CampaignComposable(
@@ -146,13 +145,13 @@ fun CampaignComposable(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painter = painterResource(Res.drawable.profile),
-                        contentDescription = "GM",
+                        contentDescription = stringResource(Res.string.common_gm),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "GM ID: $gmId",
+                        text = stringResource(Res.string.campaign_gm_id, gmId),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -162,13 +161,13 @@ fun CampaignComposable(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painter = painterResource(Res.drawable.campaigns),
-                        contentDescription = "Players",
+                        contentDescription = stringResource(Res.string.common_players),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "${players.size} / $maxPlayerCount Players",
+                        text = stringResource(Res.string.campaign_players_count, players.size, maxPlayerCount),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -180,7 +179,11 @@ fun CampaignComposable(
                     color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
                     Text(
-                        text = if (price <= 0) "Free" else "$$price / session",
+                        text = if (price <= 0) {
+                            stringResource(Res.string.campaign_free)
+                        } else {
+                            stringResource(Res.string.campaign_price_per_session, price)
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -193,11 +196,7 @@ fun CampaignComposable(
                         color = MaterialTheme.colorScheme.tertiaryContainer
                     ) {
                         Text(
-                            text = "${startDate.month.name.first() + startDate.month.name.substring(
-                                1,
-                                3
-                            ).lowercase(LocalLocale.current.platformLocale)
-                            } ${startDate.day}",
+                            text = "${startDate.month.shortName()} ${startDate.day}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -214,7 +213,7 @@ fun CampaignComposable(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "Description",
+                        text = stringResource(Res.string.common_description),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -235,7 +234,7 @@ fun CampaignComposable(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Party (${characters.size})",
+                        text = stringResource(Res.string.campaign_party_count, characters.size),
                         style = MaterialTheme.typography.titleMedium
                     )
                     FlowRow(
@@ -257,11 +256,11 @@ fun CampaignComposable(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val buttonText = when (status) {
-                    CampaignStatus.LOOKING_FOR_PLAYERS -> "Apply to Join"
-                    CampaignStatus.STARTED -> "In Progress"
-                    CampaignStatus.FINISHED -> "Finished"
-                    CampaignStatus.PAUSED -> "Paused"
-                    CampaignStatus.CANCELLED -> "Cancelled"
+                    CampaignStatus.LOOKING_FOR_PLAYERS -> stringResource(Res.string.campaign_action_apply)
+                    CampaignStatus.STARTED -> stringResource(Res.string.campaign_action_in_progress)
+                    CampaignStatus.FINISHED -> stringResource(Res.string.campaign_status_finished)
+                    CampaignStatus.PAUSED -> stringResource(Res.string.campaign_status_paused)
+                    CampaignStatus.CANCELLED -> stringResource(Res.string.campaign_status_cancelled)
                 }
 
                 Button(
@@ -286,27 +285,27 @@ fun CampaignStatusChip(
 ) {
     val (statusText, containerColor, contentColor) = when (status) {
         CampaignStatus.LOOKING_FOR_PLAYERS -> Triple(
-            "Looking for Players",
+            campaignStatusLabel(status),
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer
         )
         CampaignStatus.STARTED -> Triple(
-            "Started",
+            campaignStatusLabel(status),
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer
         )
         CampaignStatus.PAUSED -> Triple(
-            "Paused",
+            campaignStatusLabel(status),
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer
         )
         CampaignStatus.FINISHED -> Triple(
-            "Finished",
+            campaignStatusLabel(status),
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant
         )
         CampaignStatus.CANCELLED -> Triple(
-            "Cancelled",
+            campaignStatusLabel(status),
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer
         )
@@ -353,7 +352,7 @@ fun CharacterChip(
         ) {
             Image(
                 bitmap = portraitBitmap,
-                contentDescription = "Portrait of ${character.name}",
+                contentDescription = stringResource(Res.string.character_portrait_of, character.name),
                 modifier = Modifier
                     .size(20.dp)
                     .clip(CircleShape)

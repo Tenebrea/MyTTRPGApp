@@ -7,6 +7,12 @@ import com.example.myttrpgapp.domain.repository.CharacterExportRepository
 import com.example.myttrpgapp.domain.repository.CharacterRepository
 import com.example.myttrpgapp.presentation.common.CharacterListEffect
 import com.example.myttrpgapp.presentation.common.MviViewModel
+import com.example.myttrpgapp.presentation.common.localizedUserMessage
+import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.export_character_success
+import myttrpgapp.shared.generated.resources.export_failed
+import myttrpgapp.shared.generated.resources.export_fellowship_success
+import org.jetbrains.compose.resources.getString
 
 class CharacterListViewModel(
     private val characterRepository: CharacterRepository,
@@ -28,7 +34,8 @@ class CharacterListViewModel(
         characterRepository.refresh()
             .onSuccess { setState { copy(isLoading = false) } }
             .onFailure { error ->
-                setState { copy(isLoading = false, errorMessage = error.toAppException().userMessage) }
+                val message = error.toAppException().localizedUserMessage()
+                setState { copy(isLoading = false, errorMessage = message) }
             }
     }
 
@@ -47,7 +54,8 @@ class CharacterListViewModel(
         launch {
             characterRepository.deleteCharacter(id)
                 .onFailure { error ->
-                    setState { copy(errorMessage = error.toAppException().userMessage) }
+                    val message = error.toAppException().localizedUserMessage()
+                    setState { copy(errorMessage = message) }
                 }
             refresh()
         }
@@ -58,11 +66,14 @@ class CharacterListViewModel(
             characterExportRepository.exportToJson(character)
                 .onSuccess { path ->
                     if (path != null) {
-                        setState { copy(message = "Exported character JSON to $path") }
+                        val message = getString(Res.string.export_character_success, path)
+                        setState { copy(message = message) }
                     }
                 }
                 .onFailure { error ->
-                    setState { copy(message = "Export failed: ${error.toAppException().userMessage}") }
+                    val detail = error.toAppException().localizedUserMessage()
+                    val message = getString(Res.string.export_failed, detail)
+                    setState { copy(message = message) }
                 }
         }
     }
@@ -72,11 +83,14 @@ class CharacterListViewModel(
             characterExportRepository.exportFellowshipToJson(theme)
                 .onSuccess { path ->
                     if (path != null) {
-                        setState { copy(message = "Exported fellowship themecard JSON to $path") }
+                        val message = getString(Res.string.export_fellowship_success, path)
+                        setState { copy(message = message) }
                     }
                 }
                 .onFailure { error ->
-                    setState { copy(message = "Export failed: ${error.toAppException().userMessage}") }
+                    val detail = error.toAppException().localizedUserMessage()
+                    val message = getString(Res.string.export_failed, detail)
+                    setState { copy(message = message) }
                 }
         }
     }

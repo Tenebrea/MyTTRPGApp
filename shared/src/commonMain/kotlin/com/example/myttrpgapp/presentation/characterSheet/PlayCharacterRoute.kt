@@ -64,14 +64,10 @@ import com.example.myttrpgapp.presentation.characterSheet.common.ThemeComposable
 import com.example.myttrpgapp.presentation.characterSheet.common.themeColumns
 import com.example.myttrpgapp.presentation.characterSheet.common.themeItemWidth
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.consequences
-import myttrpgapp.shared.generated.resources.edit
-import myttrpgapp.shared.generated.resources.play_icon
-import myttrpgapp.shared.generated.resources.snc
-import myttrpgapp.shared.generated.resources.status_selected
-import myttrpgapp.shared.generated.resources.success
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
 private data class RollNotificationInfo(
@@ -132,11 +128,11 @@ fun PlayCharacterRoute(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.play_icon),
-                        contentDescription = "Roll 2d6",
+                        contentDescription = stringResource(Res.string.dice_roll),
                         modifier = Modifier.width(16.dp)
                     )
                     Text(
-                        text = "Roll 2d6",
+                        text = stringResource(Res.string.dice_roll),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -164,7 +160,7 @@ fun PlayCharacterRoute(
                     if (uiState.character.portrait != null) {
                         Image(
                             bitmap = uiState.character.portrait,
-                            contentDescription = "Portrait of ${uiState.character.name}",
+                            contentDescription = stringResource(Res.string.character_portrait_of, uiState.character.name),
                             modifier = Modifier.size(64.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -181,7 +177,7 @@ fun PlayCharacterRoute(
                         Counter(
                             count = uiState.character.promise,
                             maxCount = 5,
-                            name = "Promise",
+                            name = stringResource(Res.string.counter_promise),
                             modifier = Modifier,
                             onClick = {
                                 onEvent(
@@ -200,11 +196,11 @@ fun PlayCharacterRoute(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.play_icon),
-                            contentDescription = "Roll 2d6",
+                            contentDescription = stringResource(Res.string.dice_roll),
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Roll 2d6", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(Res.string.dice_roll), style = MaterialTheme.typography.labelMedium)
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -216,7 +212,7 @@ fun PlayCharacterRoute(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.edit),
-                            contentDescription = "Edit character"
+                            contentDescription = stringResource(Res.string.character_edit_content_desc)
                         )
                     }
                 }
@@ -230,7 +226,7 @@ fun PlayCharacterRoute(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(
-                        text = "Character description",
+                        text = stringResource(Res.string.character_description_title),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     Text(
@@ -251,12 +247,12 @@ fun PlayCharacterRoute(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(
-                        text = "Quintessence",
+                        text = stringResource(Res.string.quintessence_title),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     if (uiState.character.quintessence.isEmpty()) {
                         Text(
-                            text = "No quintessence yet",
+                            text = stringResource(Res.string.quintessence_empty),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
                             modifier = Modifier.padding(top = 8.dp)
@@ -404,7 +400,7 @@ fun PlayCharacterRoute(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(
-                        text = "Backpack",
+                        text = stringResource(Res.string.backpack_title),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     FlowRow(
@@ -439,12 +435,12 @@ fun PlayCharacterRoute(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(
-                        text = "Story tags and statuses",
+                        text = stringResource(Res.string.story_tags_statuses_title),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     if (uiState.character.storyTags.isEmpty() && uiState.character.status.isEmpty()) {
                         Text(
-                            text = "No story tags and statuses yet",
+                            text = stringResource(Res.string.story_tags_statuses_empty),
                             modifier = Modifier.padding(8.dp)
                         )
                     } else {
@@ -503,19 +499,19 @@ fun PlayCharacterRoute(
             uiState.rollOutcome?.let { outcome ->
                 val info = when {
                     outcome.total >= 10 -> RollNotificationInfo(
-                        "Success",
+                        stringResource(Res.string.roll_success),
                         Res.drawable.success,
                         MustardLight,
                         Brown
                     )
                     outcome.total >= 7 -> RollNotificationInfo(
-                        "Success & Consequences",
+                        stringResource(Res.string.roll_success_consequences),
                         Res.drawable.snc,
                         MaterialTheme.colorScheme.tertiaryContainer,
                         MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     else -> RollNotificationInfo(
-                        "Consequences",
+                        stringResource(Res.string.roll_consequences),
                         Res.drawable.consequences,
                         MaterialTheme.colorScheme.errorContainer,
                         MaterialTheme.colorScheme.onErrorContainer
@@ -550,7 +546,13 @@ fun PlayCharacterRoute(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Roll Total: ${outcome.total}  [${outcome.die1} + ${outcome.die2} ${if (outcome.modifier >= 0) "+ ${outcome.modifier}" else "- ${abs(outcome.modifier)}"}]",
+                                text = stringResource(
+                                    Res.string.dice_roll_total,
+                                    outcome.total,
+                                    outcome.die1,
+                                    outcome.die2,
+                                    if (outcome.modifier >= 0) "+ ${outcome.modifier}" else "- ${abs(outcome.modifier)}",
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = info.contentColor.copy(alpha = 0.85f)
                             )

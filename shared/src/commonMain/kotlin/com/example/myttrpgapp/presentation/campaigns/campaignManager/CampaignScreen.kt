@@ -40,9 +40,20 @@ import com.example.myttrpgapp.domain.model.campaign.CampaignStatus
 import com.example.myttrpgapp.presentation.campaigns.campaignManager.common.CampaignScreenEditContent
 import com.example.myttrpgapp.presentation.campaigns.campaignManager.common.CampaignScreenViewContent
 import myttrpgapp.shared.generated.resources.Res
+import myttrpgapp.shared.generated.resources.campaign_edit_content_desc
+import myttrpgapp.shared.generated.resources.campaign_edit_title
+import myttrpgapp.shared.generated.resources.campaign_error_input
+import myttrpgapp.shared.generated.resources.campaign_error_network
+import myttrpgapp.shared.generated.resources.campaign_gm_view
+import myttrpgapp.shared.generated.resources.campaign_loading
+import myttrpgapp.shared.generated.resources.campaign_manager_title
+import myttrpgapp.shared.generated.resources.campaign_save_content_desc
+import myttrpgapp.shared.generated.resources.common_cancel
+import myttrpgapp.shared.generated.resources.common_save
 import myttrpgapp.shared.generated.resources.edit
 import myttrpgapp.shared.generated.resources.play_icon
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CampaignScreen(
@@ -69,7 +80,7 @@ fun CampaignScreen(
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Loading campaign details...",
+                            text = stringResource(Res.string.campaign_loading),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                         )
@@ -92,7 +103,7 @@ fun CampaignScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (uiState.isEdit) "Edit Campaign" else "Campaign Manager",
+                                    text = if (uiState.isEdit) stringResource(Res.string.campaign_edit_title) else stringResource(Res.string.campaign_manager_title),
                                     style = MaterialTheme.typography.displaySmall,
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
@@ -102,7 +113,7 @@ fun CampaignScreen(
                                     modifier = Modifier.padding(top = 4.dp)
                                 ) {
                                     Text(
-                                        text = "Game Master View",
+                                        text = stringResource(Res.string.campaign_gm_view),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -117,7 +128,7 @@ fun CampaignScreen(
                                         onClick = { onEvent(CampaignScreenEvents.CancelEdit) },
                                         shape = RoundedCornerShape(8.dp)
                                     ) {
-                                        Text("Cancel")
+                                        Text(stringResource(Res.string.common_cancel))
                                     }
                                     Button(
                                         onClick = { onEvent(CampaignScreenEvents.SaveCampaign) },
@@ -128,11 +139,11 @@ fun CampaignScreen(
                                     ) {
                                         Icon(
                                             painter = painterResource(Res.drawable.play_icon),
-                                            contentDescription = "Save campaign",
+                                            contentDescription = stringResource(Res.string.campaign_save_content_desc),
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Save")
+                                        Text(stringResource(Res.string.common_save))
                                     }
                                 }
                             } else {
@@ -142,7 +153,7 @@ fun CampaignScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(Res.drawable.edit),
-                                        contentDescription = "Edit Campaign",
+                                        contentDescription = stringResource(Res.string.campaign_edit_content_desc),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
@@ -160,7 +171,7 @@ fun CampaignScreen(
                                 border = CardDefaults.outlinedCardBorder().copy(brush = SolidColor(MaterialTheme.colorScheme.error))
                             ) {
                                 Text(
-                                    text = uiState.errorMessage ?: if (uiState.isInputError) "Please fill in all required campaign fields correctly." else "Network error. Please try again.",
+                                    text = uiState.errorMessage ?: if (uiState.isInputError) stringResource(Res.string.campaign_error_input) else stringResource(Res.string.campaign_error_network),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.padding(12.dp)

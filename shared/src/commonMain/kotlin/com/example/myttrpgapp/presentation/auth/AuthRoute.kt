@@ -42,9 +42,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myhabitapp.ui.theme.TTRPGAppTheme
-import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.remove
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -78,15 +78,19 @@ fun AuthRoute(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = if (state.isRegisterMode) "Create your account" else "Welcome back",
+                    text = if (state.isRegisterMode) {
+                        stringResource(Res.string.auth_title_register)
+                    } else {
+                        stringResource(Res.string.auth_title_login)
+                    },
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = if (state.isRegisterMode) {
-                        "Pick a unique username, add your email and a password."
+                        stringResource(Res.string.auth_subtitle_register)
                     } else {
-                        "Sign in with your username and password."
+                        stringResource(Res.string.auth_subtitle_login)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
@@ -94,7 +98,7 @@ fun AuthRoute(
 
                 if (!state.isRegisterMode && state.rememberedAccounts.isNotEmpty()) {
                     Text(
-                        text = "Remembered accounts",
+                        text = stringResource(Res.string.auth_remembered_accounts),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     )
@@ -111,7 +115,7 @@ fun AuthRoute(
                                 trailingIcon = {
                                     Icon(
                                         painter = painterResource(Res.drawable.remove),
-                                        contentDescription = "Forget @$account",
+                                        contentDescription = stringResource(Res.string.auth_forget_account, account),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
                                             .size(18.dp)
@@ -129,7 +133,7 @@ fun AuthRoute(
                 OutlinedTextField(
                     value = state.username,
                     onValueChange = { onEvent(AuthEvent.OnUsernameChange(it)) },
-                    label = { Text("Username") },
+                    label = { Text(stringResource(Res.string.auth_username)) },
                     singleLine = true,
                     enabled = !state.isLoading,
                     keyboardOptions = KeyboardOptions(
@@ -154,7 +158,7 @@ fun AuthRoute(
                     OutlinedTextField(
                         value = state.email,
                         onValueChange = { onEvent(AuthEvent.OnEmailChange(it)) },
-                        label = { Text("Email") },
+                        label = { Text(stringResource(Res.string.auth_email)) },
                         singleLine = true,
                         enabled = !state.isLoading,
                         keyboardOptions = KeyboardOptions(
@@ -171,7 +175,7 @@ fun AuthRoute(
                 OutlinedTextField(
                     value = state.password,
                     onValueChange = { onEvent(AuthEvent.OnPasswordChange(it)) },
-                    label = { Text("Password") },
+                    label = { Text(stringResource(Res.string.auth_password)) },
                     singleLine = true,
                     enabled = !state.isLoading,
                     visualTransformation = PasswordVisualTransformation(),
@@ -200,7 +204,7 @@ fun AuthRoute(
                         enabled = !state.isLoading,
                     )
                     Text(
-                        text = "Remember this account",
+                        text = stringResource(Res.string.auth_remember_account),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -226,7 +230,13 @@ fun AuthRoute(
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
                     } else {
-                        Text(if (state.isRegisterMode) "Create account" else "Sign in")
+                        Text(
+                            if (state.isRegisterMode) {
+                                stringResource(Res.string.auth_create_account)
+                            } else {
+                                stringResource(Res.string.auth_sign_in)
+                            },
+                        )
                     }
                 }
 
@@ -236,7 +246,7 @@ fun AuthRoute(
                         enabled = !state.isLoading,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Continue with Google")
+                        Text(stringResource(Res.string.auth_continue_google))
                     }
                 }
 
@@ -247,9 +257,9 @@ fun AuthRoute(
                 ) {
                     Text(
                         if (state.isRegisterMode) {
-                            "Already have an account? Sign in"
+                            stringResource(Res.string.auth_switch_to_login)
                         } else {
-                            "New here? Create an account"
+                            stringResource(Res.string.auth_switch_to_register)
                         },
                     )
                 }

@@ -50,14 +50,12 @@ import com.example.myttrpgapp.domain.model.PlayerCharacter
 import com.example.myttrpgapp.domain.model.User
 import com.example.myttrpgapp.domain.model.UserAvatars
 import com.example.myttrpgapp.domain.model.campaign.Campaign
+import com.example.myttrpgapp.presentation.common.campaignStatusLabel
 import androidx.compose.foundation.isSystemInDarkTheme
 import myttrpgapp.shared.generated.resources.Res
-import myttrpgapp.shared.generated.resources.campaigns
-import myttrpgapp.shared.generated.resources.character_sheet_dark_theme
-import myttrpgapp.shared.generated.resources.character_sheet_light_theme
-import myttrpgapp.shared.generated.resources.edit
-import myttrpgapp.shared.generated.resources.profile
+import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -147,13 +145,13 @@ fun ProfileRoute(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.campaigns),
-                            contentDescription = "Campaigns",
+                            contentDescription = stringResource(Res.string.common_campaigns),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Active Campaigns (${uiState.user.campaigns.size})",
+                            text = stringResource(Res.string.profile_active_campaigns, uiState.user.campaigns.size),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground
                         )
@@ -162,7 +160,7 @@ fun ProfileRoute(
 
                 if (uiState.user.campaigns.isEmpty()) {
                     item {
-                        EmptySectionCard(message = "No active campaigns found. Join or create a campaign to begin your adventure!")
+                        EmptySectionCard(message = stringResource(Res.string.profile_no_campaigns))
                     }
                 } else {
                     items(
@@ -187,13 +185,13 @@ fun ProfileRoute(
                                 if (isSystemInDarkTheme()) Res.drawable.character_sheet_dark_theme
                                 else Res.drawable.character_sheet_light_theme
                             ),
-                            contentDescription = "Characters",
+                            contentDescription = stringResource(Res.string.common_characters),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Player Characters (${uiState.user.characters.size})",
+                            text = stringResource(Res.string.profile_characters, uiState.user.characters.size),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground
                         )
@@ -202,7 +200,7 @@ fun ProfileRoute(
 
                 if (uiState.user.characters.isEmpty()) {
                     item {
-                        EmptySectionCard(message = "No player characters created yet. Build a new hero for your next journey!")
+                        EmptySectionCard(message = stringResource(Res.string.profile_no_characters))
                     }
                 } else {
                     items(
@@ -260,7 +258,7 @@ private fun ProfileHeaderCard(
                     IconButton(onClick = onEditClick) {
                         Icon(
                             painter = painterResource(Res.drawable.edit),
-                            contentDescription = "Edit Profile",
+                            contentDescription = stringResource(Res.string.profile_edit),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
@@ -271,7 +269,7 @@ private fun ProfileHeaderCard(
                             onClick = onCancelEditClick,
                             enabled = !uiState.isSaving,
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(Res.string.common_cancel))
                         }
                         Button(
                             onClick = onSaveClick,
@@ -284,7 +282,7 @@ private fun ProfileHeaderCard(
                                     color = MaterialTheme.colorScheme.onPrimary,
                                 )
                             } else {
-                                Text("Save")
+                                Text(stringResource(Res.string.common_save))
                             }
                         }
                     }
@@ -295,7 +293,7 @@ private fun ProfileHeaderCard(
             Box(contentAlignment = Alignment.BottomEnd) {
                 Image(
                     painter = painterResource(uiState.displayedAvatar.avatar),
-                    contentDescription = "User Avatar",
+                    contentDescription = stringResource(Res.string.profile_avatar),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(96.dp)
@@ -315,7 +313,7 @@ private fun ProfileHeaderCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Choose Avatar:",
+                        text = stringResource(Res.string.profile_choose_avatar),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -354,7 +352,7 @@ private fun ProfileHeaderCard(
 
             if (!uiState.isEditing) {
                 Text(
-                    text = uiState.user.name.ifBlank { username.ifBlank { "Adventurer" } },
+                    text = uiState.user.name.ifBlank { username.ifBlank { stringResource(Res.string.profile_default_name) } },
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
@@ -383,7 +381,7 @@ private fun ProfileHeaderCard(
                 OutlinedTextField(
                     value = uiState.editName,
                     onValueChange = onNameChange,
-                    label = { Text("Display name") },
+                    label = { Text(stringResource(Res.string.profile_display_name)) },
                     singleLine = true,
                     enabled = !uiState.isSaving,
                     modifier = Modifier.fillMaxWidth(),
@@ -396,14 +394,14 @@ private fun ProfileHeaderCard(
                 // Username and the auth email identify the login and are read-only here.
                 if (username.isNotBlank()) {
                     Text(
-                        text = "Username: @$username",
+                        text = stringResource(Res.string.profile_username, username),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (email.isNotBlank()) {
                     Text(
-                        text = "Email: $email",
+                        text = stringResource(Res.string.profile_email, email),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -440,7 +438,7 @@ private fun ProfileStatsCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Campaigns",
+                    text = stringResource(Res.string.common_campaigns),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -461,7 +459,7 @@ private fun ProfileStatsCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Characters",
+                    text = stringResource(Res.string.common_characters),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -484,14 +482,14 @@ private fun ProfileBioCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Adventurer's Bio",
+                text = stringResource(Res.string.profile_bio_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
 
             if (!uiState.isEditing) {
                 Text(
-                    text = uiState.user.description.ifBlank { "No bio provided yet. Edit your profile to share your backstory and playstyle!" },
+                    text = uiState.user.description.ifBlank { stringResource(Res.string.profile_no_bio) },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -499,7 +497,7 @@ private fun ProfileBioCard(
                 OutlinedTextField(
                     value = uiState.editDescription,
                     onValueChange = onDescriptionChange,
-                    label = { Text("Bio / Backstory") },
+                    label = { Text(stringResource(Res.string.profile_bio_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
                     maxLines = 6,
@@ -546,7 +544,7 @@ private fun ProfileCampaignCard(
                     color = MaterialTheme.colorScheme.tertiaryContainer
                 ) {
                     Text(
-                        text = campaign.status.name.replace("_", " "),
+                        text = campaignStatusLabel(campaign.status),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -570,12 +568,16 @@ private fun ProfileCampaignCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "GM ID: ${campaign.gmId}",
+                    text = stringResource(Res.string.campaign_gm_id, campaign.gmId),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "${campaign.players.size} / ${campaign.maxPlayerCount} Players",
+                    text = stringResource(
+                        Res.string.campaign_players_count,
+                        campaign.players.size,
+                        campaign.maxPlayerCount,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -707,7 +709,7 @@ private fun ProfileAccountActionsCard(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Account Settings",
+                text = stringResource(Res.string.profile_account_settings),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -716,13 +718,6 @@ private fun ProfileAccountActionsCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedButton(
-                    onClick = onChangePasswordClick,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Change Password")
-                }
-
                 Button(
                     onClick = onLogoutClick,
                     modifier = Modifier.weight(1f),
@@ -731,7 +726,7 @@ private fun ProfileAccountActionsCard(
                         contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
-                    Text("Logout")
+                    Text(stringResource(Res.string.profile_logout))
                 }
             }
         }

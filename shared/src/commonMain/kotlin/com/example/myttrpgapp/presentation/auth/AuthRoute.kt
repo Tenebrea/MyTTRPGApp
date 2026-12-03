@@ -36,15 +36,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myhabitapp.ui.theme.TTRPGAppTheme
 import myttrpgapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private const val PRIVACY_POLICY_URL =
+    "https://docs.google.com/document/d/1wZPUsxijno9Ann0lH8aZuroVbEFkjcVkrQ_-moZupS4/edit?usp=sharing"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -194,6 +199,29 @@ fun AuthRoute(
                         .focusRequester(passwordFocus),
                 )
 
+                if (state.isRegisterMode) {
+                    val uriHandler = LocalUriHandler.current
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            checked = state.privacyAccepted,
+                            onCheckedChange = { onEvent(AuthEvent.OnPrivacyAcceptedChange(it)) },
+                            enabled = !state.isLoading,
+                        )
+                        Text(
+                            text = stringResource(Res.string.auth_privacy_consent),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            textDecoration = TextDecoration.Underline,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { uriHandler.openUri(PRIVACY_POLICY_URL) },
+                        )
+                    }
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -220,7 +248,7 @@ fun AuthRoute(
 
                 Button(
                     onClick = { onEvent(AuthEvent.OnSubmit) },
-                    enabled = !state.isLoading,
+                    enabled = !state.isLoading && (!state.isRegisterMode || state.privacyAccepted),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     if (state.isLoading) {

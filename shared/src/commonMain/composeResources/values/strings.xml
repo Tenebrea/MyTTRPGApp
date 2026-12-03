@@ -35,6 +35,7 @@
     <string name="auth_continue_google">Continue with Google</string>
     <string name="auth_switch_to_login">Already have an account? Sign in</string>
     <string name="auth_switch_to_register">New here? Create an account</string>
+    <string name="auth_privacy_consent">I agree to the processing of personal data</string>
 
     <!-- Auth errors -->
     <string name="error_invalid_input">Invalid input</string>

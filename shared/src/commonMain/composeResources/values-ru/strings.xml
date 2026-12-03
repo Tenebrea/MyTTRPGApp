@@ -35,6 +35,7 @@
     <string name="auth_continue_google">Продолжить с Google</string>
     <string name="auth_switch_to_login">Уже есть аккаунт? Войдите</string>
     <string name="auth_switch_to_register">Впервые здесь? Создайте аккаунт</string>
+    <string name="auth_privacy_consent">Я даю согласие на обработку персональных данных</string>
 
     <!-- Auth errors -->
     <string name="error_invalid_input">Некорректные данные</string>

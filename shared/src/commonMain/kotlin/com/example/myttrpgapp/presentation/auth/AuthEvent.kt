@@ -5,6 +5,7 @@ sealed interface AuthEvent {
     data class OnEmailChange(val value: String) : AuthEvent
     data class OnPasswordChange(val value: String) : AuthEvent
     data class OnRememberAccountChange(val value: Boolean) : AuthEvent
+    data class OnPrivacyAcceptedChange(val value: Boolean) : AuthEvent
     data class OnSelectRememberedAccount(val username: String) : AuthEvent
     data class OnForgetAccount(val username: String) : AuthEvent
     data object OnSubmit : AuthEvent

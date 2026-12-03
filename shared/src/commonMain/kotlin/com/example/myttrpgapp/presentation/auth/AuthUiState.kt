@@ -7,6 +7,7 @@ data class AuthUiState(
     val password: String = "",
     val rememberedAccounts: List<String> = emptyList(),
     val rememberAccount: Boolean = true,
+    val privacyAccepted: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val isGoogleSignInAvailable: Boolean = false,

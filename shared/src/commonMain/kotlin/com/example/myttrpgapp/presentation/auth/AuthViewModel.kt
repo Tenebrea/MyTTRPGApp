@@ -27,6 +27,7 @@ class AuthViewModel(
             is AuthEvent.OnEmailChange -> setState { copy(email = intent.value, errorMessage = null) }
             is AuthEvent.OnPasswordChange -> setState { copy(password = intent.value, errorMessage = null) }
             is AuthEvent.OnRememberAccountChange -> setState { copy(rememberAccount = intent.value) }
+            is AuthEvent.OnPrivacyAcceptedChange -> setState { copy(privacyAccepted = intent.value) }
             is AuthEvent.OnSelectRememberedAccount -> setState {
                 copy(
                     username = intent.username,
@@ -46,6 +47,7 @@ class AuthViewModel(
     private fun submit() {
         val snapshot = currentState
         if (snapshot.isLoading) return
+        if (snapshot.isRegisterMode && !snapshot.privacyAccepted) return
         setState { copy(isLoading = true, errorMessage = null) }
         launch {
             val result = if (snapshot.isRegisterMode) {

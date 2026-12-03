@@ -38,7 +38,7 @@ class CharacterExportMapperTest {
         assertEquals(DEFAULT_PORTRAIT, root.obj("prototypeToken").obj("texture").text("src"))
 
         val system = root.obj("system")
-        assertEquals("A brave adventurer", system.text("biography"))
+        assertEquals("A brave adventurer", system.text("shortDescription"))
         assertEquals(2, system.number("promises"))
         assertEquals("", system.text("actorSharedSingleThemecardId"))
         val fellowship = system.array("fellowships").single().jsonObject
@@ -105,7 +105,7 @@ class CharacterExportMapperTest {
         assertTrue(root.array("items").isEmpty())
 
         val system = root.obj("system")
-        assertEquals("Description", system.text("biography"))
+        assertEquals("Description", system.text("shortDescription"))
         assertEquals("Quest", system.text("quest"))
         assertEquals("litm-adventure", system.text("type"))
         assertEquals(listOf("Fireball"), system.array("powertags").map { it.jsonObject.text("name") })
